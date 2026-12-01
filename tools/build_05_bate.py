@@ -241,8 +241,79 @@ md(r"""
 > - A piccolo is shorter than a flute and plays an octave higher: so far, so good. But a **horn** looks shorter than a clarinet,
 >   though it plays much lower. Why? Hover over the dots and read the descriptions. (Its tube is coiled; a bassoon's is folded in half.)
 > - So "length" here is the length of the **object**, not of the tube that makes the sound. Remember the arrowheads: was the length the head, or the whole arrow?
+> - For the most extreme case, see the **serpent**, next.
 > - Hover over the shortest and longest recorders. Is one "recorder" a different thing from another (sopranino, bass, a toy)?
 > - The catalogue also has an `Acoustic Measure` column: `bate["Acoustic Measure"].value_counts()`. How full is it, and could you use it?
+""")
+
+md(r"""
+### A closer look: the serpent
+
+The **serpent** is a bass wind instrument from church and military bands of the 1600s to 1800s.
+It is made of wood covered in leather and has fingerholes like a woodwind instrument, but you play it by buzzing your lips into a cup mouthpiece, like a brass instrument.
+Its tube is about 2.4 metres long, bent into an S so that a player can hold it and reach the holes.
+The Bate has a serpent you can handle, and we'll come back to it, with a 3D model and recordings, in a later lecture.
+
+First, let's pull out every serpent in the catalogue. The `name` column we made from `Name` gives one route:
+""")
+
+code(r"""
+serpents = bate[bate["name"] == "Serpent"].copy()
+serpents["Number"] = serpents["Number"].str.strip()
+serpents["kind"] = [values(cell)[1] if len(values(cell)) > 1 else "Serpent" for cell in serpents["Name"]]
+serpents["width"] = serpents["Dimensions"].str.extract(r"Max W\s*=\s*([\d.]+)\s*mm", expand=False).astype(float)
+
+print(len(serpents), "serpents")
+serpents[["Number", "kind", "Maker", "Date", "Provenance", "length", "width", "Acoustic Measure", "Playable", "Sound Recording"]]
+""")
+
+md(r"""
+The second part of `Name` tells us the kind: an ordinary serpent, or an **upright** serpent (the *serpent Forveille* and the *ophimonocleide*), made to be held more like a bassoon.
+
+Another route is to search **all** the text for the word. What does it find that the name didn't?
+""")
+
+code(r"""
+everything = bate.fillna("").astype(str).agg(" ".join, axis=1)    # each record as one piece of text
+
+by_text = bate[everything.str.contains("serpent", case=False)]
+print(len(by_text), "records mention 'serpent' anywhere")
+display(by_text[~by_text.index.isin(serpents.index)][["Number", "name", "Description", "Mark"]])
+
+by_word = bate[everything.str.contains(r"\bserpent\b", case=False, regex=True)]
+print(len(by_word), "records contain 'serpent' as a whole word")
+""")
+
+md(r"""
+The text search also finds a harpsichord with a *serpentine* stand and two instruments marked *rue Serpente*, the Paris street of the maker Raoux.
+`\b` in a regex means "the edge of a word", so `\bserpent\b` skips *serpentine* and *Serpente*.
+Searching text finds **words**, not **things**: the `Name` column was the better route here, because a cataloguer had already decided what each object is.
+
+Now the shape. Every serpent has a similar tube, folded in different ways, so the catalogue gives two measurements: the height (`Max L`) and the width (`Max W`).
+""")
+
+code(r"""
+fig = px.scatter(serpents.dropna(subset=["length", "width"]), x="width", y="length", color="kind",
+                 hover_data=["Number", "Maker", "Date", "Description"], text="Number",
+                 title="Serpents: the same tube, folded differently (mm)")
+fig.update_traces(textposition="top center")
+fig.update_layout(xaxis_title="width (mm)", yaxis_title="length (height) (mm)")
+fig.show()
+
+TUBE = 2400   # about 2.4 m of tube: an approximate figure for a serpent in C, from reference books, not from this catalogue
+print(f"The median serpent is {serpents['length'].median():.0f} mm tall, but its tube is about {TUBE} mm long: "
+      f"{TUBE / serpents['length'].median():.1f} times its height.")
+""")
+
+md(r"""
+> **Critical check.**
+> - Hover over **502** in the chart. Its `Name` says just *Serpent*, but its `Description` says *Upright serpent*: two columns disagreeing again. Which does our `kind` column trust?
+> - In the length chart above, a serpent would look like a short instrument. Its tube is about three times its height. What would you need to measure to compare instruments **by sound**?
+> - The upright serpents are taller and narrower, and Coldwell's *compact* serpent (509) is as wide as it is tall. Same music, different bodies: why might makers have changed the shape?
+> - The serpent's `Class` is **Trumpets**, so our `family` column calls it **Brass**, although it is wooden. Is that wrong? (The standard classification of instruments, Hornbostel–Sachs, groups instruments by how the sound is made: here, by the player's lips.)
+> - Serpent **528** has no dimensions. It's a modern plastic copy, bought for handling sessions. Is that the one you held in the gallery? Should a handling copy be in the catalogue at all?
+> - Look at `Playable`: *yes*, *Yes*, *probably*, *yes (but no mouthpiece)*. Section 7 will count these.
+> - The serpent was replaced in bands by the **ophicleide**, a brass instrument with keys. Try `bate[bate["name"] == "Ophicleide"]` and compare the dimensions.
 """)
 
 md(r"""
