@@ -23,6 +23,7 @@ You can also download a notebook and open it in Colab with **File → Upload not
 
 ## Other materials
 
+- [Working with data and AI: our method](guides/working-with-data-and-ai.md): the course's approach to AI-generated code, stepwise testing and critical checking, in one place
 - [Python syntax slides](slides/python_syntax_slides.pptx) ([PDF](slides/python_syntax_slides.pdf))
 - [Python cheat sheet](cheatsheet/python_cheat_sheet.pdf) ([editable PowerPoint](cheatsheet/python_cheat_sheet.pptx))
 - [Class sheet templates](templates/) for collecting passages in notebook 03: [`class_passages.csv`](templates/class_passages.csv) for the shared spreadsheet,
