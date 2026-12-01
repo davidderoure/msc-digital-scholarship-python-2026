@@ -30,6 +30,7 @@ You can also download a notebook and open it in Colab with **File → Upload not
 - [Class sheet templates](templates/) for collecting passages in notebook 03: [`class_passages.csv`](templates/class_passages.csv) for the shared spreadsheet,
   and [`novel_titles.csv`](templates/novel_titles.csv) with the exact titles for a dropdown
 - [Data](data/) for notebooks 04 and 05: museum catalogue exports (see *Data* below)
+- [Carol singers at the door](examples/): a performance from notebook 06, as audio ([MP3](examples/carol_singers.mp3)) and as [MIDI](examples/carol_singers.mid) with one track per singer, to open in MuseScore or a DAW and try with other instruments
 - [Tools](tools/) for teachers: the Python scripts that build the syntax slides and notebooks 02, 04, 05 and 06
 
 ## Your data and Colab

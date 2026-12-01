@@ -43,6 +43,7 @@ The second cell defines a tiny **synthesiser**: the code that turns notes into s
 code(r"""
 !pip install -q music21        # music notation library (Colab may already have it)
 
+import math
 import random
 import wave
 import numpy as np
@@ -64,7 +65,7 @@ def render(notes, tempo=100, pan=0.0, loudness=1.0, total_beats=None):
     # Turn a list of notes (start beat, length in beats, MIDI number) into stereo sound.
     # pan: -1 = left, 0 = centre, 1 = right
     seconds_per_beat = 60 / tempo
-    end = total_beats if total_beats else max(start + beats for start, beats, midi in notes)
+    end = max(total_beats or 0, max(start + beats for start, beats, midi in notes))
     sound = np.zeros(int((end * seconds_per_beat + 1) * RATE))
     for start, beats, midi in notes:
         duration = beats * seconds_per_beat * 0.92                          # a short gap between notes
@@ -93,13 +94,15 @@ def save_wav(sound, path):
         f.writeframes((sound.T * 32767).astype(np.int16).tobytes())
     print("Saved", path)
 
-def save_midi(parts, path, tempo=100):
+def save_midi(parts, path, tempo=100, names=None):
     # each part is a list of notes; each becomes one voice (a 'choir' sound) in the MIDI file
     score = music21.stream.Score()
     score.insert(0, music21.tempo.MetronomeMark(number=tempo))
-    for notes in parts:
+    for k, notes in enumerate(parts):
         part = music21.stream.Part()
-        part.insert(0, music21.instrument.Choir())
+        voice = music21.instrument.Choir()                          # MIDI instrument 53, 'Choir Aahs'
+        voice.partName = voice.instrumentName = names[k] if names else f"Voice {k + 1}"   # the track name a music app will show
+        part.insert(0, voice)
         for start, beats, midi in notes:
             part.insert(start, music21.note.Note(midi, quarterLength=beats))
         score.insert(0, part)
@@ -408,9 +411,36 @@ for lag, value in zip(lags, alike):
 """)
 
 md(r"""
+### Sliding the tune along itself
+
+The grid compared whole bars. Autocorrelation is usually done by **sliding**: move the copy along one beat at a time, and at every step measure how well it matches.
+Peaks show the delays at which the tune repeats itself.
+""")
+
+code(r"""
+OVERLAP = 8 * BEATS_PER_BAR       # only show delays where at least 8 bars of the tune overlap its copy
+
+delays = list(range(0, len(beats) - OVERLAP + 1))
+agree = []
+for d in delays:
+    pairs = list(zip(beats, beats[d:]))                   # the tune, and the copy moved d beats later
+    agree.append(sum(a == b for a, b in pairs) / len(pairs))
+
+plt.figure(figsize=(9, 3))
+plt.plot([d / BEATS_PER_BAR for d in delays], agree, marker="o", markersize=3)
+plt.xticks(range(0, delays[-1] // BEATS_PER_BAR + 1))
+plt.grid(axis="x", color="lightgrey")
+plt.xlabel("delay (bars)")
+plt.ylabel("fraction of beats that agree")
+plt.title("Sliding the tune along itself, one beat at a time")
+plt.show()
+""")
+
+md(r"""
 > **Critical check.**
 > - Which delay is the tune most like itself? Look at the ABC: which lines repeat, and how far apart are they?
 > - Bars 3 and 4 come back several times (*"on the feast of Stephen"*, *"though the frost was cruel"*). Find them in the grid.
+> - In the sliding plot, why are the biggest peaks at whole numbers of bars? And why is the match high at a delay of just one beat? (Look at the first bar: G G G.) Is that structure?
 > - The last phrase is a bar longer than the others (bars 13 to 17). How does that show up in the grid? Would a tune of four equal 4-bar phrases give a cleaner pattern?
 > - Our measure only compares the **note on each beat**. Two bars with the same notes in a different rhythm, or the same shape a step higher, count as different. Is that what a listener hears?
 """)
@@ -471,6 +501,7 @@ The settings:
 - `ENTRY_CHANCE`: how likely an idle singer is to join in at each bar line.
 - `PREFER_HARMONY`: if ticked, each singer listens first: they try 12 random fragments and choose the one that fits best with the others (using `consonance`). If not, they just pick one.
 - `SEED`: the random choices. The same seed gives the same performance; change it for a new one.
+- `MIXED_SPEEDS`: if ticked, some singers sing their fragment at **half time** (twice as slow, so it lasts twice as many bars) or **double time** (twice as fast).
 """)
 
 code(r"""
@@ -480,17 +511,20 @@ PERFORMANCE_BARS = 16  # @param {type:"slider", min:8, max:32, step:4}
 ENTRY_CHANCE = 0.6  # @param {type:"slider", min:0.1, max:1.0, step:0.1}
 PREFER_HARMONY = True  # @param {type:"boolean"}
 SEED = 3  # @param {type:"integer"}
+MIXED_SPEEDS = False  # @param {type:"boolean"}
 TEMPO = 115  # @param {type:"slider", min:50, max:180, step:5}
 
 TUNE_BARS = len(bars)
 OCTAVES = [0, -1, 0, 1, -1, 0]               # some singers are higher or lower voices
 PANS = [-0.9, 0.9, -0.4, 0.4, -0.7, 0.7]     # where each singer stands, left (-1) to right (1)
 
-def fragment(first_bar, n_bars, enter_at_bar, octave=0):
+def fragment(first_bar, n_bars, enter_at_bar, octave=0, stretch=1):
     # bars first_bar .. first_bar + n_bars - 1 of the tune (counting from 1), sung starting at bar enter_at_bar of the performance
+    # stretch 2 = half time (twice as slow), 0.5 = double time (twice as fast)
     lo, hi = (first_bar - 1) * BEATS_PER_BAR, (first_bar - 1 + n_bars) * BEATS_PER_BAR
-    move = (enter_at_bar - first_bar) * BEATS_PER_BAR
-    return [(start + move, length, midi + 12 * octave) for start, length, midi in tune if lo <= start < hi]
+    enter = (enter_at_bar - 1) * BEATS_PER_BAR
+    return [(enter + (start - lo) * stretch, length * stretch, midi + 12 * octave)
+            for start, length, midi in tune if lo <= start < hi]
 
 def on_beats(notes, n_bars):
     # like pitch_per_beat, but always as long as the performance
@@ -518,13 +552,17 @@ def perform(prefer_harmony, seed):
             if busy_until[k] > bar:
                 continue                           # still singing
             if rng.random() < ENTRY_CHANCE or not anyone_singing:
+                stretch = rng.choice([0.5, 1, 1, 2]) if MIXED_SPEEDS else 1      # normal speed is twice as likely
+                bars_needed = math.ceil(FRAGMENT_BARS * stretch)
+                if bar + bars_needed - 1 > PERFORMANCE_BARS:                        # no room for half time: sing it normally
+                    stretch, bars_needed = 1, FRAGMENT_BARS
                 tries = 12 if prefer_harmony else 1
                 choices = [rng.randint(1, TUNE_BARS - FRAGMENT_BARS + 1) for _ in range(tries)]
                 others = [p for j, p in enumerate(parts) if j != k]
-                first = max(choices, key=lambda c: fit(fragment(c, FRAGMENT_BARS, bar, OCTAVES[k]), others))
-                parts[k] += fragment(first, FRAGMENT_BARS, bar, OCTAVES[k])
-                programme.append((bar, k + 1, first))
-                busy_until[k] = bar + FRAGMENT_BARS
+                first = max(choices, key=lambda c: fit(fragment(c, FRAGMENT_BARS, bar, OCTAVES[k], stretch), others))
+                parts[k] += fragment(first, FRAGMENT_BARS, bar, OCTAVES[k], stretch)
+                programme.append((bar, k + 1, first, stretch))
+                busy_until[k] = bar + bars_needed
                 anyone_singing = True
     return parts, programme
 
@@ -536,11 +574,12 @@ def overall(parts):
     return sum(scores) / len(scores) if scores else float("nan")
 
 parts, programme = perform(PREFER_HARMONY, SEED)
-for bar, singer, first in programme:
-    print(f"bar {bar:2}: singer {singer} sings tune bars {first}-{first + FRAGMENT_BARS - 1}")
+SPEED_WORDS = {0.5: " in double time", 1: "", 2: " in half time"}
+for bar, singer, first, stretch in programme:
+    print(f"bar {bar:2}: singer {singer} sings tune bars {first}-{first + FRAGMENT_BARS - 1}{SPEED_WORDS[stretch]}")
 
 singing = [p for p in parts if p]
-labels = [f"singer {k + 1}" for k, p in enumerate(parts) if p]
+labels = [f"Singer {k + 1}" for k, p in enumerate(parts) if p]
 piano_roll(singing, "Carol singers", labels=labels)
 
 baseline = [overall(perform(False, s)[0]) for s in range(20)]
@@ -550,7 +589,7 @@ print(f"Twenty performances with no listening: {min(baseline):.2f} to {max(basel
 total_beats = PERFORMANCE_BARS * BEATS_PER_BAR
 sound = mix(*[render(p, TEMPO, pan=PANS[k], total_beats=total_beats) for k, p in enumerate(parts) if p])
 save_wav(sound, "carol_singers.wav")
-save_midi(singing, "carol_singers.mid", TEMPO)
+save_midi(singing, "carol_singers.mid", TEMPO, names=labels)
 Audio(sound, rate=RATE)
 """)
 
@@ -565,6 +604,8 @@ md(r"""
 > - The baseline is twenty performances where nobody listens. Where does yours fall? Is `PREFER_HARMONY` making a real difference, or within the range that chance gives?
 > - Our singers only "listen" to notes on the beat, and only to intervals. Real singers also listen to rhythm, words and the shape of a phrase. What else could you measure?
 > - Which fragments turn up together most often when the singers listen? Look at the programme. Does it connect with the repeats you found in Section 5?
+> - Tick `MIXED_SPEEDS`. A fragment at half time sounds like a slow, held tune under the others, a very old technique in choral music (a *cantus firmus*). Does the score go up or down? Do your ears agree?
+> - Our score only looks at the note on each beat, so a double-time fragment's quick notes between the beats aren't counted at all. What does that miss?
 > - Is this music? Who is the composer: you, the code, the 1582 tune, or the random seed?
 """)
 
@@ -594,11 +635,12 @@ for enter, singer, first, n_bars in MY_PROGRAMME:
 
 singing = [p for p in my_parts if p]
 end = max(s + b for p in singing for s, b, m in p)
-piano_roll(singing, "My carol singers", labels=[f"singer {k + 1}" for k, p in enumerate(my_parts) if p])
+my_labels = [f"Singer {k + 1}" for k, p in enumerate(my_parts) if p]
+piano_roll(singing, "My carol singers", labels=my_labels)
 print(f"How well it fits together: {overall(my_parts):.2f}")
 sound = mix(*[render(p, TEMPO, pan=PANS[k], total_beats=end) for k, p in enumerate(my_parts) if p])
 save_wav(sound, "my_carol_singers.wav")
-save_midi(singing, "my_carol_singers.mid", TEMPO)
+save_midi(singing, "my_carol_singers.mid", TEMPO, names=my_labels)
 Audio(sound, rate=RATE)
 """)
 
