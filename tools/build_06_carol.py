@@ -37,7 +37,7 @@ md(r"""
 ## 1. Setup
 
 This installs **music21**, a library for working with music notation made for musicologists, then loads the other libraries.
-The second cell defines a tiny **synthesiser**: the code that turns notes into sound. You don't need to understand every line of it, but read the comments.
+The second cell defines a tiny **synthesiser**: the code that turns notes into sound. It's explained just before it.
 """)
 
 code(r"""
@@ -54,6 +54,31 @@ from IPython.display import Audio, display
 RATE = 22050            # samples of sound per second
 BEATS_PER_BAR = 4
 print("Ready. music21 version", music21.__version__)
+""")
+
+md(r"""
+### How the synthesiser works
+
+**Digital sound is a long list of numbers.** Each number (a *sample*) says how far a loudspeaker should push out or pull in at that instant.
+We use 22,050 samples per second (`RATE`), so one second of sound is a list of 22,050 numbers, and a stereo sound is two lists: left and right.
+
+**A note is a wave.** A pure tone is a smooth wave (a *sine wave*) that repeats at the note's **frequency**: 440 times a second for the A above middle C.
+Real instruments and voices also sound fainter waves at 2, 3, 4… times that frequency (*overtones*), which give them their character.
+
+The cell defines these functions, which the rest of the notebook uses:
+
+| Function | What it does |
+| --- | --- |
+| `frequency(midi)` | Turns a MIDI note number into vibrations per second (Section 2 explains MIDI numbers) |
+| `render(notes, tempo)` | **The synthesiser.** For each note it makes a wave at the right frequency, adds four overtones, adds a slight wobble in pitch (*vibrato*) so it sounds less mechanical, and fades the note in and out so it doesn't click. Then it places the note at the right moment, and sends it to the left, right or centre (`pan`) |
+| `mix(*tracks)` | Adds several parts together, and scales the result so it isn't too loud |
+| `save_wav(sound, path)` | Saves the sound as a `.wav` audio file |
+| `save_midi(parts, path)` | Saves the notes, not the sound, as a `.mid` MIDI file, one track per part, using music21 |
+| `download(path)` | Downloads a file to your computer from Colab |
+| `piano_roll(parts, title)` | Draws the notes as bars: time across, pitch up, one colour per part |
+
+You don't need to follow every line of `render`, but read its comments. Each one is a **decision** about how the music will sound: the gap between notes, the strength of the overtones, the speed of the vibrato.
+Try changing one later (the numbers in the overtone list, for example), run the cell again, and listen.
 """)
 
 code(r"""
