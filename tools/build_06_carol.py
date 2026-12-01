@@ -249,6 +249,23 @@ d c B A | B A G2 | E D E F | G2 G2 |
 D D E F | G G A2 | d c B A | G2 c2 | G4 |]
 '''
 print(ABC)
+
+def notes_from_abc(abc):
+    # read ABC with music21, and return a list of notes: (start beat, length in beats, MIDI number)
+    score = music21.converter.parse(abc, format="abc")
+    return [(float(n.offset), float(n.quarterLength), n.pitch.midi) for n in score.flatten().notes]
+
+def pitch_per_beat(notes):
+    # the note sounding on each beat (None where nothing sounds)
+    total = int(max(start + beats for start, beats, midi in notes))
+    beats = [None] * total
+    for start, length, midi in notes:
+        for b in range(int(start), int(start + length)):
+            beats[b] = midi
+    return beats
+
+tune = notes_from_abc(ABC)        # our tune as a list of notes: the rest of the notebook uses this
+print(len(tune), "notes read from the ABC")
 """)
 
 md(r"""
@@ -279,28 +296,14 @@ When this notebook was planned, getting the right tune out of an AI was the hard
 2. Copy what it gives you, from `X:` to the end, and paste it between the quotes below, replacing the line that says `paste here`.
 3. Run the cell. It compares the AI's tune with ours, note by note, allowing for a change of key.
 4. Record which AI you used, the date, and your prompt.
+
+This exercise doesn't change anything else: the rest of the notebook uses our ABC from the cell above, so it works even if you skip this cell, or the AI's ABC won't load.
 """)
 
 code(r"""
 AI_ABC = '''
 paste here
 '''
-
-def notes_from_abc(abc):
-    # read ABC with music21, and return a list of notes: (start beat, length in beats, MIDI number)
-    score = music21.converter.parse(abc, format="abc")
-    return [(float(n.offset), float(n.quarterLength), n.pitch.midi) for n in score.flatten().notes]
-
-def pitch_per_beat(notes):
-    # the note sounding on each beat (None where nothing sounds)
-    total = int(max(start + beats for start, beats, midi in notes))
-    beats = [None] * total
-    for start, length, midi in notes:
-        for b in range(int(start), int(start + length)):
-            beats[b] = midi
-    return beats
-
-tune = notes_from_abc(ABC)
 
 if "paste here" in AI_ABC:
     print("Paste the AI's ABC into AI_ABC first.")
@@ -332,7 +335,7 @@ md(r"""
 md(r"""
 ## 4. From ABC to notes, and from notes to sound
 
-`notes_from_abc` (in the cell above) turned our ABC into a list of notes. Always check the list before using it:
+`notes_from_abc` (in the cell with our ABC) turned it into a list of notes, `tune`. Always check the list before using it:
 """)
 
 code(r"""
@@ -563,7 +566,7 @@ Euler's **gradus suavitatis** ("degree of agreeableness") gives each whole numbe
 The rule: write the number as a product of prime numbers. Each prime p, used k times, adds k × (p − 1); then add 1.
 For a fifth, 3:2 gives 6 = 2 × 3, so its gradus is 1 + (2 − 1) + (3 − 1) = 4.
 
-The sequence of gradus values is [A275314 in the On-Line Encyclopedia of Integer Sequences](https://oeis.org/A275314), contributed by your lecturer; the page links to Euler's book and to later work using it.
+The sequence of gradus values is [A275314 in the On-Line Encyclopedia of Integer Sequences](https://oeis.org/A275314), contributed by David De Roure, who teaches this course; the page links to Euler's book and to later work using it.
 Our version is in the next cell. Check its first 20 values against the OEIS page.
 """)
 
@@ -588,27 +591,63 @@ NAMES = ["unison", "minor 2nd", "major 2nd", "minor 3rd", "major 3rd", "4th",
          "tritone", "5th", "minor 6th", "major 6th", "minor 7th", "major 7th"]
 
 print()
-print(f"{'interval':10} {'ratio':>7} {'gradus':>6} {'Euler score':>12} {'our table':>10}")
+print(f"{'interval':10} {'ratio':>7} {'gradus':>6}")
 for semitones, (p, q) in RATIOS.items():
-    g = gradus(p * q)
-    print(f"{NAMES[semitones]:10} {p:>3}:{q:<3} {g:>6} {(14 - g) / 13:>12.2f} {CONSONANT.get(semitones, 0):>10}")
+    print(f"{NAMES[semitones]:10} {p:>3}:{q:<3} {gradus(p * q):>6}")
 """)
 
 md(r"""
-To compare Euler with our table, the "Euler score" turns each gradus into a number from 1 (the unison, gradus 1) down to 0 (the tritone, gradus 14): another decision.
-Choose a measure below. The rest of the notebook, including the carol singers in Section 6, uses whichever you choose last.
+### A newer measure: two-stage dissonance
+
+Euler's measure treats the two notes of an interval alike. In 2026 David De Roure proposed an **asymmetric** version, in which the lower note sets the harmonic context and the upper note is heard against it
+([the paper](https://arxiv.org/abs/2606.16412); OEIS [A397104](https://oeis.org/A397104), and [A397106](https://oeis.org/A397106) for intervals such as 3:2, 4:3 and 5:4).
+
+For an interval p:q in lowest terms, with p the upper note: **dissonance = p + gradus(q) − 1**. Lower is more consonant.
+For a major third, 5:4, that is 5 + gradus(4) − 1 = 5 + 3 − 1 = 7.
 """)
 
 code(r"""
-MEASURE = "our table"  # @param ["our table", "Euler's gradus"]
+def two_stage(p, q):
+    # two-stage dissonance (OEIS A397104): the upper note's place in the harmonic series, p, plus the complexity of the lower note, q
+    return p + gradus(q) - 1
 
-def interval_score(semitones):
+print(two_stage(5, 4), two_stage(3, 2))    # 7 and 4, as on the OEIS page
+
+print()
+print(f"{'interval':10} {'ratio':>7} {'gradus':>6} {'two-stage':>10}")
+for semitones, (p, q) in RATIOS.items():
+    print(f"{NAMES[semitones]:10} {p:>3}:{q:<3} {gradus(p * q):>6} {two_stage(p, q):>10}")
+""")
+
+md(r"""
+To compare the three measures, the next cell turns each into a score from 1 (most agreeable) down to 0, like our table.
+For Euler, gradus 1 (the unison) scores 1 and gradus 14 (the tritone) scores 0. Two-stage dissonance reaches 50 for the tritone, 45:32, so we count anything from 25 upwards as 0. Both cut-offs are decisions.
+
+Choose a measure. The rest of the notebook, including the carol singers in Section 6, uses whichever you choose last.
+""")
+
+code(r"""
+MEASURE = "our table"  # @param ["our table", "Euler's gradus", "two-stage dissonance"]
+MEASURES = ["our table", "Euler's gradus", "two-stage dissonance"]
+
+def score_with(measure, semitones):
     semitones = semitones % 12                      # ignore octaves
-    if MEASURE == "Euler's gradus":
-        p, q = RATIOS[semitones]
+    p, q = RATIOS[semitones]
+    if measure == "Euler's gradus":
         return (14 - gradus(p * q)) / 13
+    if measure == "two-stage dissonance":
+        return max(0, (25 - two_stage(p, q)) / 24)
     return CONSONANT.get(semitones, 0)
 
+def interval_score(semitones):
+    return score_with(MEASURE, semitones)          # consonance() now uses the measure you chose
+
+print(f"{'interval':10} {'our table':>9} {'Euler':>6} {'two-stage':>10}")
+for semitones in range(12):
+    ours, euler, two = [score_with(m, semitones) for m in MEASURES]
+    print(f"{NAMES[semitones]:10} {ours:>9.2f} {euler:>6.2f} {two:>10.2f}")
+
+print()
 print("Measure:", MEASURE)
 for lag in range(1, 9):
     delayed = [None] * (lag * BEATS_PER_BAR) + beats
@@ -617,10 +656,12 @@ for lag in range(1, 9):
 
 md(r"""
 > **Critical check.**
-> - Run the cell with each measure. Which delay is "best" by Euler, and which by our table? Why do they disagree? (Think about how each treats two singers on the same note.)
+> - Run the cell with each measure. Which delay is "best" by each? Why do they disagree? (Think about how each treats two singers on the same note.)
+> - The two-stage measure is **asymmetric**: a fifth, 3:2, scores 4, but a fourth, 4:3 (a fifth turned upside down), scores 6. Euler gives them 4 and 5. Does it matter to your ears which note is on top?
 > - Euler rates a major 2nd (9:8) as agreeable as a minor 3rd (6:5). Do your ears agree?
 > - Our synthesiser plays **equal temperament**, where every interval except the octave is slightly different from these whole-number ratios. Is Euler's measure describing the sound we actually hear?
 > - Some intervals have more than one candidate ratio: a minor 7th could be 16:9 or 9:5, a tritone 45:32 or 64:45. Try changing `RATIOS`. What changes?
+> - Try each measure for the carol singers in Section 6, with the same seed. Which gives the performance you like best?
 > - Euler wrote for the music and the ears of 1739. What would make a measure of consonance right for a different musical culture, or a different century?
 """)
 
