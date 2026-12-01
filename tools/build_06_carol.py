@@ -36,20 +36,22 @@ As before: **Shift + Enter** runs a cell, run from the top, and cells with a **f
 md(r"""
 ## 1. Setup
 
-This installs **music21**, a library for working with music notation made for musicologists, then loads the other libraries.
+This installs **music21**, a library for working with music notation made for musicologists, and **Verovio**, which draws sheet music, then loads the other libraries.
 The second cell defines a tiny **synthesiser**: the code that turns notes into sound. It's explained just before it.
 """)
 
 code(r"""
-!pip install -q music21        # music notation library (Colab may already have it)
+!pip install -q music21 verovio     # music notation, and drawing sheet music
 
 import math
 import random
+import re
 import wave
 import numpy as np
 import matplotlib.pyplot as plt
 import music21
-from IPython.display import Audio, display
+import verovio
+from IPython.display import Audio, SVG, display
 
 RATE = 22050            # samples of sound per second
 BEATS_PER_BAR = 4
@@ -76,6 +78,7 @@ The cell defines these functions, which the rest of the notebook uses:
 | `save_midi(parts, path)` | Saves the notes, not the sound, as a `.mid` MIDI file, one track per part, using music21 |
 | `download(path)` | Downloads a file to your computer from Colab |
 | `piano_roll(parts, title)` | Draws the notes as bars: time across, pitch up, one colour per part |
+| `show_score(parts, names)` | Draws the notes as sheet music (a score), one stave per part: music21 writes the notes as MusicXML, a standard file format for scores, and Verovio draws it |
 
 You don't need to follow every line of `render`, but read its comments. Each one is a **decision** about how the music will sound: the gap between notes, the strength of the overtones, the speed of the vibrato.
 Try changing one later (the numbers in the overtone list, for example), run the cell again, and listen.
@@ -158,6 +161,34 @@ def piano_roll(parts, title, labels=None):
     if labels:
         plt.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), fontsize=8, ncol=len(labels), frameon=False)
     plt.show()
+
+def show_score(parts, names=None):
+    # draw the notes as sheet music: music21 writes MusicXML, Verovio draws it
+    score = music21.stream.Score()
+    end = max(start + beats for notes in parts for start, beats, midi in notes)
+    for k, notes in enumerate(parts):
+        part = music21.stream.Part()
+        part.partName = names[k] if names else ""
+        part.insert(0, music21.key.Key("G"))
+        part.insert(0, music21.meter.TimeSignature("4/4"))
+        for start, beats, midi in notes:
+            note = music21.note.Note(midi, quarterLength=beats)
+            if note.pitch.alter == 0:
+                note.pitch.accidental = None       # no natural signs: in G major the key signature does the work
+            part.insert(start, note)
+        last = max(start + beats for start, beats, midi in notes)
+        if last < end:
+            part.insert(last, music21.note.Rest(quarterLength=end - last))   # rests to the end of the piece
+        part.makeRests(fillGaps=True, inPlace=True)                         # and rests in the gaps
+        part.insert(0, music21.clef.bestClef(part))                         # treble or bass clef, whichever fits
+        score.insert(0, part)
+    xml = music21.musicxml.m21ToXml.GeneralObjectExporter(score).parse().decode("utf-8")
+    xml = re.sub(r"<movement-title>.*?</movement-title>|<creator .*?</creator>", "", xml)   # drop music21's default title
+    drawer = verovio.toolkit()
+    drawer.setOptions({"pageWidth": 2100, "scale": 40, "adjustPageHeight": True, "header": "none", "footer": "none"})
+    drawer.loadData(xml)
+    for page in range(1, drawer.getPageCount() + 1):
+        display(SVG(drawer.renderToSVG(page)))
 
 print("Synthesiser ready.")
 """)
@@ -315,13 +346,14 @@ md(r"""
 > **Critical check.** Compare the first seven notes with the first two bars of the ABC: `G G G A | G G D2`. Do they agree, including the long D?
 > Where is the F#? (Hint: search the list for MIDI 66.) The ABC only says `F`: which line of the header made it F#?
 
-Now play it. Change the tempo (beats per minute) and listen again.
+Now play it, and see it drawn two ways: as a piano roll, and as a score. Change the tempo (beats per minute) and listen again.
 """)
 
 code(r"""
 TEMPO = 115  # @param {type:"slider", min:50, max:180, step:5}
 
 piano_roll([tune], "Tempus adest floridum")
+show_score([tune], ["Tune"])
 sound = mix(render(tune, TEMPO))
 save_wav(sound, "tune.wav")
 save_midi([tune], "tune.mid", TEMPO)
@@ -367,14 +399,18 @@ def third_below(midi):
 
 length = max(s + b for s, b, m in tune)
 parts = [tune]
+names = ["Tune"]
 if "third" in HARMONY:
     parts.append([(start, beats, third_below(midi)) for start, beats, midi in tune])
+    names.append("Third below")
 if "drone" in HARMONY:
     parts.append([(bar, BEATS_PER_BAR, 43) for bar in range(0, int(length), BEATS_PER_BAR)])   # G below the tune
     parts.append([(bar, BEATS_PER_BAR, 50) for bar in range(0, int(length), BEATS_PER_BAR)])   # D
+    names += ["Drone G", "Drone D"]
 
 loudness = [1.0, 0.6, 0.35, 0.35]
 piano_roll(parts, f"Tune with harmony: {HARMONY}")
+show_score(parts, names)
 sound = mix(*[render(p, TEMPO, loudness=loudness[k]) for k, p in enumerate(parts)])
 save_wav(sound, "harmony.wav")
 save_midi(parts, "harmony.mid", TEMPO)
@@ -486,12 +522,15 @@ CONSONANT = {0: 0.5,           # the same note (or an octave): agreeable, but no
              5: 0.5}           # a fourth: it depends
                                # anything else (seconds, sevenths, the tritone) scores 0
 
+def interval_score(semitones):
+    return CONSONANT.get(semitones % 12, 0)        # % 12 ignores octaves
+
 def consonance(a, b):
     # average score for the beats where both a and b are sounding
     both = [(x, y) for x, y in zip(a, b) if x is not None and y is not None]
     if not both:
         return None
-    return sum(CONSONANT.get(abs(x - y) % 12, 0) for x, y in both) / len(both)
+    return sum(interval_score(abs(x - y)) for x, y in both) / len(both)
 
 for lag in range(1, 9):
     delayed = [None] * (lag * BEATS_PER_BAR) + beats
@@ -512,6 +551,77 @@ md(r"""
 > - Does the delay with the highest score sound best to you? Try two or three.
 > - Change the score for `0` (the same note) from 0.5 to 1 and run the cells again. Which delay is "best" now? The answer depends on a number someone chose.
 > - This is a **comparison with a baseline** again: a score of 0.6 means little until you know what a random pairing scores (Section 6 measures that).
+""")
+
+md(r"""
+### Another measure: Euler's "degrees of agreeableness"
+
+Our table was a rough rule of thumb. In 1739 the mathematician Leonhard Euler proposed a formula instead, in his book on music theory, *Tentamen novae theoriae musicae*.
+Two notes an interval apart vibrate at frequencies in a ratio: an octave is 2:1, a fifth 3:2, a major third 5:4.
+Euler's **gradus suavitatis** ("degree of agreeableness") gives each whole number a score, and an interval p:q gets the score of p × q. **Lower is more agreeable.**
+
+The rule: write the number as a product of prime numbers. Each prime p, used k times, adds k × (p − 1); then add 1.
+For a fifth, 3:2 gives 6 = 2 × 3, so its gradus is 1 + (2 − 1) + (3 − 1) = 4.
+
+The sequence of gradus values is [A275314 in the On-Line Encyclopedia of Integer Sequences](https://oeis.org/A275314), contributed by your lecturer; the page links to Euler's book and to later work using it.
+Our version is in the next cell. Check its first 20 values against the OEIS page.
+""")
+
+code(r"""
+def gradus(n):
+    # Euler's gradus suavitatis (OEIS A275314): 1 + the sum of (p - 1) for each prime factor p of n, counted as often as it divides n
+    total = 1
+    p = 2
+    while n > 1:
+        while n % p == 0:
+            total = total + (p - 1)
+            n = n // p
+        p = p + 1
+    return total
+
+print([gradus(n) for n in range(1, 21)])
+
+# a frequency ratio for each interval, by number of semitones (these 'just' ratios are themselves a decision)
+RATIOS = {0: (1, 1), 1: (16, 15), 2: (9, 8), 3: (6, 5), 4: (5, 4), 5: (4, 3),
+          6: (45, 32), 7: (3, 2), 8: (8, 5), 9: (5, 3), 10: (16, 9), 11: (15, 8)}
+NAMES = ["unison", "minor 2nd", "major 2nd", "minor 3rd", "major 3rd", "4th",
+         "tritone", "5th", "minor 6th", "major 6th", "minor 7th", "major 7th"]
+
+print()
+print(f"{'interval':10} {'ratio':>7} {'gradus':>6} {'Euler score':>12} {'our table':>10}")
+for semitones, (p, q) in RATIOS.items():
+    g = gradus(p * q)
+    print(f"{NAMES[semitones]:10} {p:>3}:{q:<3} {g:>6} {(14 - g) / 13:>12.2f} {CONSONANT.get(semitones, 0):>10}")
+""")
+
+md(r"""
+To compare Euler with our table, the "Euler score" turns each gradus into a number from 1 (the unison, gradus 1) down to 0 (the tritone, gradus 14): another decision.
+Choose a measure below. The rest of the notebook, including the carol singers in Section 6, uses whichever you choose last.
+""")
+
+code(r"""
+MEASURE = "our table"  # @param ["our table", "Euler's gradus"]
+
+def interval_score(semitones):
+    semitones = semitones % 12                      # ignore octaves
+    if MEASURE == "Euler's gradus":
+        p, q = RATIOS[semitones]
+        return (14 - gradus(p * q)) / 13
+    return CONSONANT.get(semitones, 0)
+
+print("Measure:", MEASURE)
+for lag in range(1, 9):
+    delayed = [None] * (lag * BEATS_PER_BAR) + beats
+    print(f"second singer {lag} bars later: {consonance(beats, delayed):.2f}")
+""")
+
+md(r"""
+> **Critical check.**
+> - Run the cell with each measure. Which delay is "best" by Euler, and which by our table? Why do they disagree? (Think about how each treats two singers on the same note.)
+> - Euler rates a major 2nd (9:8) as agreeable as a minor 3rd (6:5). Do your ears agree?
+> - Our synthesiser plays **equal temperament**, where every interval except the octave is slightly different from these whole-number ratios. Is Euler's measure describing the sound we actually hear?
+> - Some intervals have more than one candidate ratio: a minor 7th could be 16:9 or 9:5, a tritone 45:32 or 64:45. Try changing `RATIOS`. What changes?
+> - Euler wrote for the music and the ears of 1739. What would make a measure of consonance right for a different musical culture, or a different century?
 """)
 
 md(r"""
@@ -606,6 +716,7 @@ for bar, singer, first, stretch in programme:
 singing = [p for p in parts if p]
 labels = [f"Singer {k + 1}" for k, p in enumerate(parts) if p]
 piano_roll(singing, "Carol singers", labels=labels)
+show_score(singing, labels)
 
 baseline = [overall(perform(False, s)[0]) for s in range(20)]
 print(f"\nHow well this performance fits together: {overall(parts):.2f}")
@@ -662,6 +773,7 @@ singing = [p for p in my_parts if p]
 end = max(s + b for p in singing for s, b, m in p)
 my_labels = [f"Singer {k + 1}" for k, p in enumerate(my_parts) if p]
 piano_roll(singing, "My carol singers", labels=my_labels)
+show_score(singing, my_labels)
 print(f"How well it fits together: {overall(my_parts):.2f}")
 sound = mix(*[render(p, TEMPO, pan=PANS[k], total_beats=end) for k, p in enumerate(my_parts) if p])
 save_wav(sound, "my_carol_singers.wav")
