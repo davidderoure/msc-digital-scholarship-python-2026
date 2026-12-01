@@ -18,6 +18,7 @@ Click **Open in Colab** to open a notebook in Google Colab. Then use **File → 
 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/davidderoure/msc-digital-scholarship-python-2026/blob/main/notebooks/03_ai_imitations.ipynb) | [03 · Can an AI write like Austen?](notebooks/03_ai_imitations.ipynb) | Comparing AI-written imitations with the original novels fairly, in English and French or a novel of your choice; the same data in different charts; memorisation and copying; copyright and text and data mining; how Austen's own style changed from early to late novels |
 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/davidderoure/msc-digital-scholarship-python-2026/blob/main/notebooks/04_arrowheads.ipynb) | [04 · How long is an arrowhead?](notebooks/04_arrowheads.ipynb) | A Pitt Rivers Museum catalogue: opening a damaged spreadsheet, how complete the data is, getting numbers out of text, deciding what counts as an arrowhead, messy categories and uncertainty, with interactive charts |
 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/davidderoure/msc-digital-scholarship-python-2026/blob/main/notebooks/05_bate_collection.ipynb) | [05 · Reading a catalogue: the Bate Collection](notebooks/05_bate_collection.ipynb) | Musical instruments: tidying categories, length and pitch, dates written as words and how to draw them, makers and places, and counting free text |
+| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/davidderoure/msc-digital-scholarship-python-2026/blob/main/notebooks/06_carol.ipynb) | [06 · A carol by numbers](notebooks/06_carol.ipynb) | Music as data, to work through on your own: MIDI, a 1582 tune in ABC notation (and whether an AI can find it), making sound, autocorrelation, and a choir of overlapping fragments |
 
 You can also download a notebook and open it in Colab with **File → Upload notebook**, or in Jupyter on your own computer.
 
@@ -29,7 +30,7 @@ You can also download a notebook and open it in Colab with **File → Upload not
 - [Class sheet templates](templates/) for collecting passages in notebook 03: [`class_passages.csv`](templates/class_passages.csv) for the shared spreadsheet,
   and [`novel_titles.csv`](templates/novel_titles.csv) with the exact titles for a dropdown
 - [Data](data/) for notebooks 04 and 05: museum catalogue exports (see *Data* below)
-- [Tools](tools/) for teachers: the Python scripts that build the syntax slides and notebooks 02, 04 and 05
+- [Tools](tools/) for teachers: the Python scripts that build the syntax slides and notebooks 02, 04, 05 and 06
 
 ## Your data and Colab
 
