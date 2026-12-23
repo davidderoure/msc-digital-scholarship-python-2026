@@ -522,7 +522,102 @@ left(repeat(2, beside(red, white)))
 > - You want the left half to move left while the right half moves right, twice as fast. How would you do that in each style?
 > - A recipe, a musical score, a map, a knitting pattern, a stage direction: which are imperative, and which declarative? Are any of them both?
 > - You have already met declarative languages. A **regular expression** describes the text you want, not how to search for it. **HTML** describes a page, and a database query describes the records you want. What does each leave out?
-> - What is hard to say in our lights language? (Think of a flickering candle, or a light that reacts to a sound.)
+> - What is hard to say in our lights language? (Think of a flickering candle, a light that reacts to a sound, or lights that react to **each other**: the optional section below tries that one.)
+""")
+
+md(r"""
+### Optional: lights with a memory
+
+Here is something that is awkward to say in our language. Suppose each light decides whether to be on by looking at its two **neighbours, a moment ago**.
+Now the present depends on the past, and to know the 100th moment you need the 99th. That sounds like a job for the imperative style: start with a list, and keep changing it.
+
+This is called a **cellular automaton**. Here is a famous one. The rule: *a light is on if exactly one of its neighbours was on.* We use 1 for on and 0 for off.
+""")
+
+code(r"""
+def next_row(row):
+    n = len(row)
+    return [1 if row[i - 1] != row[(i + 1) % n] else 0 for i in range(n)]
+
+row = [0] * 15 + [1] + [0] * 15                      # one light on, in the middle
+for step in range(16):
+    print("".join("#" if cell == 1 else "." for cell in row))
+    row = next_row(row)
+""")
+
+md(r"""
+> **Look closely.**
+> - Check the first three lines by hand, using the rule.
+> - When `i` is 0, `row[i - 1]` is `row[-1]`: the **last** light. In our concordance, a negative number in the square brackets was a bug. Is it one here?
+
+In the language, this is `automaton(90)` (we'll come to the number in a moment). It gives white lights, so we look at it through coloured glass:
+""")
+
+code(r"""
+sierpinski = through(rainbow, automaton(90))
+show(sierpinski, seconds=30)
+picture(sierpinski, seconds=30, steps=150)
+""")
+
+md(r"""
+On the strip you only ever see the present, and it's hard to make sense of. The picture shows the whole history at once: **Sierpinski's triangle**, a shape made of smaller copies of itself. Nobody told the lights to draw it.
+
+> So is `automaton(90)` declarative? We only say *which rule*, and we can ask for any moment we like. But inside, it has to start at the beginning and work forwards, one step at a time.
+> It's imperative on the inside and declarative on the outside. Many useful tools are like that.
+
+### 256 worlds
+
+A light and its two neighbours can be on or off in 8 ways, and a rule must say what happens next for each one. Here is the rule we have been using:
+
+| Left, itself, right | 111 | 110 | 101 | 100 | 011 | 010 | 001 | 000 |
+|---|---|---|---|---|---|---|---|---|
+| Next | 0 | 1 | 0 | 1 | 1 | 0 | 1 | 0 |
+
+Read the bottom line as a number in binary, 01011010, and you get 90. So every rule has a number from 0 to 255, a scheme introduced by Stephen Wolfram in the 1980s.
+
+> **Try it:** explore. Some to look for: **30** (so irregular that it has been used to make random numbers), **110** (it has been proved that this rule can carry out *any* computation) and **184** (try it with scattered lights: each one is a car, which moves on if there is a space).
+""")
+
+code(r"""
+RULE = 30  # @param {type:"slider", min:0, max:255, step:1}
+START = "one light"  # @param ["one light", "scattered lights"]
+HOW_MANY = 55  # @param {type:"slider", min:5, max:95, step:5}
+
+if START == "one light":
+    first = beside(clear, dot(white))
+else:
+    first = scatter(HOW_MANY)          # this percentage of the lights are on
+picture(automaton(RULE, first), seconds=30, steps=150)
+""")
+
+md(r"""
+> **Discussion.** With rule 184, compare 40% and 55%. Which way do the cars move, and which way do the traffic jams move? Is this a good model of traffic? What does it leave out?
+
+### A bug to find
+
+The function below uses the rule number. It turns it into binary, then looks up the right digit. It runs without an error, and the patterns it makes look perfectly convincing. But it is **wrong**, and a mistake just like it was in an earlier version of this light show.
+""")
+
+code(r"""
+def next_row_by_number(row, rule):
+    digits = f"{rule:08b}"                           # 90 becomes "01011010"
+    n = len(row)
+    return [int(digits[4 * row[i - 1] + 2 * row[i] + row[(i + 1) % n]]) for i in range(n)]
+
+print(next_row_by_number([0, 0, 0, 1, 0, 0, 0], 90))
+""")
+
+md(r"""
+> **Critical check.** For rule 90 it gives the right answer. So test it on another case where you *know* the answer without a computer.
+> With the traffic rule, 184, what should an **empty road** look like a moment later? Try `next_row_by_number([0] * 7, 184)`.
+>
+> <details><summary><b>Show the answer</b> (try first!)</summary>
+>
+> Cars appear out of nowhere! When all three lights are off, the code looks up digit number 0, which is the **first** digit. But in the table, 000 is the **last** column.
+> The digits are being read back to front. The fix is to count from the other end: `digits[7 - (4 * row[i - 1] + ...)]`.
+>
+> Why did rule 90 work? Because 01011010 is the same backwards. One test that passes is not proof: choose cases that *could* fail.
+> </details>
 """)
 
 md(r"""
@@ -681,9 +776,9 @@ The same book uses a version of it to show how much can be said by combining a f
 md(r"""
 ## 10. Your own light show
 
-Design something for the real strip: 300 lights in a dark room. Use the words from Sections 3 to 7:
+Design something for the real strip: 300 lights in a dark room. Use the words from Sections 3 to 8:
 
-`solid` `dot` `sequence` `fibonacci` `paint` · `beside` `repeat` `flip` `over` `agree` · `mix` `through` · `left` `right` `fast` `slow` `cycle`
+`solid` `dot` `sequence` `fibonacci` `paint` · `beside` `repeat` `flip` `over` `agree` · `mix` `through` · `left` `right` `fast` `slow` `cycle` · `scatter` `automaton`
 """)
 
 code(r"""
