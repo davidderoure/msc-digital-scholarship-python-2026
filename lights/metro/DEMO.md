@@ -19,6 +19,8 @@ Each one is a short program in a language made for lights. The programs say **wh
 
 **If someone asks how it works:** the same programs run in a web browser and on this strip, because each one is only a description. The idea comes from Peter Henderson's "Functional Geometry" (1982), a language for describing pictures.
 
+**A prompter:** connect a computer and open the serial console. The board prints the name of each pattern as it begins, something to say about it, and a warning just before the big moments.
+
 ## Leaving it running
 
 - The show starts by itself when the Metro gets power. No computer is needed.

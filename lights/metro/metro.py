@@ -16,7 +16,8 @@ BILLION = 1000000000
 DARK = (0, 0, 0)
 
 
-def show(pattern, leds=300, seconds=None, pin=board.D12, brightness=0.2, limit=450, loop=None):
+def show(pattern, leds=300, seconds=None, pin=board.D12, brightness=0.2, limit=450, loop=None,
+         cues=None, timings=False):
     """Play a pattern on the strip.
 
     pin         the pin that sends the data
@@ -24,6 +25,8 @@ def show(pattern, leds=300, seconds=None, pin=board.D12, brightness=0.2, limit=4
     limit       the most current the strip may take, in milliamps. Brighter moments are dimmed to fit.
     loop        go back to time 0 after this many seconds. The board's decimals lose accuracy as numbers
                 grow, so use this for a show that runs for hours.
+    cues        things to print on the serial console, as a list of (seconds, text), in order of time
+    timings     True to print the number of frames per second, every 5 seconds
 
     The limit is for a strip powered from the Metro's own 5V pin. Adafruit's figures for that pin are
     about 500 mA when the board runs from USB, and about 800 mA from the DC socket, however large the
@@ -35,9 +38,17 @@ def show(pattern, leds=300, seconds=None, pin=board.D12, brightness=0.2, limit=4
     start = time.monotonic_ns()         # whole numbers of nanoseconds: these stay exact for days
     last = None
     elapsed, frames, reported = 0, 0, 0
+    before, cue = 0, 0
     try:
         while seconds is None or elapsed < seconds * BILLION:
             now = elapsed % (loop * BILLION) if loop else elapsed
+            if cues:
+                if now < before:                        # the show has gone back to the start
+                    cue = 0
+                before = now
+                while cue < len(cues) and now >= cues[cue][0] * BILLION:
+                    print(cues[cue][1])
+                    cue += 1
             row = pattern(leds, now / BILLION)
             if row != last:
                 if last is None:
@@ -48,7 +59,7 @@ def show(pattern, leds=300, seconds=None, pin=board.D12, brightness=0.2, limit=4
                 last = row
             frames += 1
             elapsed = time.monotonic_ns() - start
-            if elapsed - reported >= 5 * BILLION:
+            if timings and elapsed - reported >= 5 * BILLION:
                 print("time", now // BILLION, "- frames per second:", round(frames * BILLION / (elapsed - reported), 1))
                 frames, reported = 0, elapsed
     finally:

@@ -5,7 +5,7 @@ import traceback
 import board
 import supervisor
 
-from demo import demo, demo_length
+from demo import cues, demo, demo_length
 from examples import *
 from metro import show
 
@@ -16,7 +16,8 @@ LIMIT = 450            # milliamps. This suits a strip powered from the Metro's 
 # LIMIT = 3000         # use this ONLY if the strip has its own 5V supply: see the wiring in DEMO.md
 
 try:
-    show(demo, leds=LEDS, pin=PIN, brightness=BRIGHTNESS, limit=LIMIT, loop=demo_length)
+    show(demo, leds=LEDS, pin=PIN, brightness=BRIGHTNESS, limit=LIMIT, loop=demo_length,
+         cues=cues)                      # add timings=True to see the frames per second
 
     # To run one pattern instead, put a # in front of the line above, and use this one:
     # show(barber_pole, leds=LEDS, pin=PIN, brightness=BRIGHTNESS, limit=LIMIT)
