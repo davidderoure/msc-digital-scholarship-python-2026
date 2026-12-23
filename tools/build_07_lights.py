@@ -23,7 +23,7 @@ We'll use a small language made for lights, and at the end you'll see how such a
 1. Light up a list, using a list comprehension.
 2. Meet something new: **functions that make functions**.
 3. Combine patterns, and make them move.
-4. Use the lights to find a hidden rhythm in the Fibonacci numbers.
+4. Use the lights to find a hidden rhythm in the Fibonacci numbers, and to find the primes.
 5. Mix red, green and blue light.
 6. Compare two ways of programming: **imperative** and **declarative**.
 7. Build a tiny language of your own.
@@ -314,7 +314,9 @@ md(r"""
 """)
 
 md(r"""
-## 6. Lights as an instrument: a rhythm in the Fibonacci numbers
+## 6. Lights as an instrument: patterns in numbers
+
+### A rhythm in the Fibonacci numbers
 
 The **Fibonacci numbers** begin 0, 1, and after that each is the sum of the two before: 0, 1, 1, 2, 3, 5, 8, 13, 21, 34…
 
@@ -413,6 +415,75 @@ show(paint(rainbow, sequence(last_digit_of_square)), leds=60)
 
 md(r"""
 > Can you see both a repeat and a symmetry? Try cubes, `i * i * i`. Or try the lengths of the words in a text: how would you write the function for that?
+""")
+
+md(r"""
+### Every light is a number: finding the primes
+
+Now let each light **stand for a number**: the first is 1, the next is 2, and so on. A **prime** is a number, bigger than 1, that can't be divided by anything except 1 and itself: 2, 3, 5, 7, 11…
+
+Here is a function that makes a pattern, as in Section 3. It lights up the multiples of a number, but not the number itself:
+""")
+
+code(r"""
+def multiples(prime, colour):
+    def pattern(n, t):
+        return [colour if (i + 1) % prime == 0 and i + 1 > prime else None for i in range(n)]
+    return pattern
+
+show(multiples(2, (0, 0, 255)), leds=30)
+""")
+
+md(r"""
+> **Look closely.** Why `i + 1`, and not `i`? Where does Python start counting, and where do we?
+
+Now lay the multiples of 2, 3 and 5 on top of a white strip.
+
+> **Predict first:** a number that has a divisor will be covered up by a colour. So which lights will still be **white**? Write down the numbers you expect.
+""")
+
+code(r"""
+twos   = multiples(2, (0, 0, 255))      # blue
+threes = multiples(3, (255, 0, 0))      # red
+fives  = multiples(5, (0, 255, 0))      # green
+
+show(over(fives, over(threes, over(twos, white))), leds=30)
+""")
+
+md(r"""
+> **Critical check.**
+> - Count along the strip. Are all the white lights primes? One of them isn't. Which, and why not?
+> - Now change 30 to 60. Another white light is not a prime. Which number is it, and what do we need to add?
+> - Which number is the first to go wrong if we leave out 7? And if we include 7 but leave out 11?
+>
+> <details><summary><b>Show the answers</b> (try first!)</summary>
+>
+> The first light, 1, is white, but by definition 1 is not a prime. With 60 lights, **49** is wrong, because 49 = 7 × 7: we need the multiples of 7 too.
+> With 7 included, the first mistake is 11 × 11 = **121**. In general, the first mistake is the square of the first prime we left out.
+> </details>
+
+This method is called the **Sieve of Eratosthenes**, after a Greek scholar who lived more than two thousand years ago, and was also head of the library at Alexandria.
+Here it is on the whole strip, one prime after another, up to 17. Each wave colours in the multiples of the next prime. At the end, everything that was coloured in is turned off.
+""")
+
+code(r"""
+show(sieve, seconds=40, rows=10)
+""")
+
+md(r"""
+> **Look closely.**
+> - There are 30 lights in each row. Why do the colours line up in columns? What happens if you cut the strip into 12 rows of 25 instead?
+> - When only the primes are left, look at the columns. Which columns have primes in them, and which have none? Can you say why?
+> - Why can we stop at 17, when the strip goes up to 300? (Look back at your last answer above.)
+""")
+
+code(r"""
+picture(sieve, seconds=40, steps=400)
+""")
+
+md(r"""
+> **Critical check.** How would you check that the lights left on really are the primes, all of them, and nothing else? You could look up a list, or ask an AI for one. How would you check *that*?
+> There should be 62 primes up to 300. Does a correct count prove that the list is right?
 """)
 
 md(r"""
