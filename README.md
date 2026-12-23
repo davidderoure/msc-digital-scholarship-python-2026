@@ -19,6 +19,7 @@ Click **Open in Colab** to open a notebook in Google Colab. Then use **File → 
 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/davidderoure/msc-digital-scholarship-python-2026/blob/main/notebooks/04_arrowheads.ipynb) | [04 · How long is an arrowhead?](notebooks/04_arrowheads.ipynb) | A Pitt Rivers Museum catalogue: opening a damaged spreadsheet, how complete the data is, getting numbers out of text, deciding what counts as an arrowhead, messy categories and uncertainty, with interactive charts |
 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/davidderoure/msc-digital-scholarship-python-2026/blob/main/notebooks/05_bate_collection.ipynb) | [05 · Reading a catalogue: the Bate Collection](notebooks/05_bate_collection.ipynb) | Musical instruments: tidying categories, length and pitch, dates written as words and how to draw them, makers and places, and counting free text |
 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/davidderoure/msc-digital-scholarship-python-2026/blob/main/notebooks/06_carol.ipynb) | [06 · A carol by numbers](notebooks/06_carol.ipynb) | Music as data, to work through on your own: MIDI, a 1582 tune in ABC notation (and whether an AI can find it), making sound and sheet music, autocorrelation, measuring consonance (from a simple table to Euler's gradus), and a choir of overlapping fragments |
+| [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/davidderoure/msc-digital-scholarship-python-2026/blob/main/notebooks/07_lights.ipynb) | [07 · A language for lights](notebooks/07_lights.ipynb) | Patterns for a strip of coloured LEDs, simulated on screen: functions that make functions, imperative and declarative programming, periods in the Fibonacci numbers, mixing light, cellular automata, and building a small language of your own (a domain-specific language) |
 
 You can also download a notebook and open it in Colab with **File → Upload notebook**, or in Jupyter on your own computer.
 
@@ -31,7 +32,18 @@ You can also download a notebook and open it in Colab with **File → Upload not
   and [`novel_titles.csv`](templates/novel_titles.csv) with the exact titles for a dropdown
 - [Data](data/) for notebooks 04 and 05: museum catalogue exports (see *Data* below)
 - [Carol singers at the door](examples/): a performance from notebook 06, as audio ([MP3](examples/carol_singers.mp3)) and as [MIDI](examples/carol_singers.mid) with one track per singer, to open in MuseScore or a DAW and try with other instruments
-- [Tools](tools/) for teachers: the Python scripts that build the syntax slides and notebooks 02, 04, 05 and 06
+- [Lights](lights/): the language used in notebook 07 (see *Lights* below)
+- [Tools](tools/) for teachers: the Python scripts that build the syntax slides and notebooks 02, 04, 05, 06 and 07
+
+## Lights
+
+Notebook 07 uses a small declarative language for LED strips, inspired by Peter Henderson's "Functional Geometry" and the picture language in *Structure and Interpretation of Computer Programs*.
+The same programs run in the simulator and on a real strip. In [`lights/`](lights/):
+- [`lights.py`](lights/lights.py): the language itself, which runs in both Python and CircuitPython
+- [`examples.py`](lights/examples.py): programs to try
+- [`simulator.py`](lights/simulator.py): `show` a pattern moving on screen, or draw its whole history as one `picture`
+- [`test_lights.py`](lights/test_lights.py): checks against answers worked out by hand (run `python lights/test_lights.py`)
+- [`metro/`](lights/metro/): for a real strip of WS2812B LEDs, driven by an Adafruit Metro M4: a light show that loops by itself, with [notes on explaining it, and on wiring and power](lights/metro/DEMO.md). Read the power notes before connecting a strip.
 
 ## Your data and Colab
 
