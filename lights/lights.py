@@ -165,28 +165,36 @@ def agree(p, q):
 def mix(*patterns):
     """Add the light of several patterns together, so red and green make yellow."""
     def pattern(n, t):
-        return [_add(lights) for lights in zip(*[p(n, t) for p in patterns])]
+        row = patterns[0](n, t)
+        for p in patterns[1:]:
+            row = list(map(_add, row, p(n, t)))
+        return row
     return pattern
 
-def _add(lights):
-    total = None
-    for colour in lights:
-        if total is None:
-            total = colour
-        elif colour is not None:
-            total = (min(255, total[0] + colour[0]), min(255, total[1] + colour[1]), min(255, total[2] + colour[2]))
-    return total
+def _add(a, b):
+    if a is None:
+        return b
+    if b is None:
+        return a
+    r1, g1, b1 = a
+    r2, g2, b2 = b
+    r1 += r2
+    g1 += g2
+    b1 += b2
+    return (r1 if r1 < 255 else 255, g1 if g1 < 255 else 255, b1 if b1 < 255 else 255)
 
 def through(glass, p):
     """p seen through coloured glass: only light that is in both gets through."""
     def pattern(n, t):
-        return [_filter(a, b) for a, b in zip(glass(n, t), p(n, t))]
+        return list(map(_filter, glass(n, t), p(n, t)))
     return pattern
 
 def _filter(a, b):
     if a is None or b is None:
         return None
-    return (min(a[0], b[0]), min(a[1], b[1]), min(a[2], b[2]))
+    r1, g1, b1 = a
+    r2, g2, b2 = b
+    return (r1 if r1 < r2 else r2, g1 if g1 < g2 else g2, b1 if b1 < b2 else b2)
 
 # ------------------------------------------------------------- movement and time
 

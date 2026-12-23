@@ -3,28 +3,36 @@
 DEMO.md has something to say about each one.
 """
 from lights import *
-from examples import barber_pole, curtains, runner, shrinking, digits, find_the_period, crossing, \
-    twos_threes_fives, sierpinski, traffic
+from examples import barber_pole, curtains, shrinking, digits, twos_threes_fives, traffic
 
 SECONDS_EACH = 40
 
-# The same lights as prism in examples.py. still works out the parts that never change
-# once only, so that a small board can keep up.
+# These show exactly the same lights as runner, find_the_period, crossing, prism and sierpinski in examples.py.
+# still works out the parts that never change once only, so that a small board can keep up.
+quick_rainbow = still(rainbow)
+quick_digits = still(digits)
+
+quick_runner = over(right(still(repeat(5, dot(white))), speed=20), quick_rainbow)
+quick_period = agree(quick_digits, left(quick_digits))
 quick_prism = mix(right(still(through(red, rainbow)), speed=15),
                   right(still(through(green, rainbow)), speed=5),
                   left(still(through(blue, rainbow)), speed=5))
+quick_crossing = mix(right(still(beside(red, clear)), speed=30),
+                     still(beside(green, clear)),
+                     left(still(beside(blue, clear)), speed=30))
+quick_sierpinski = through(quick_rainbow, automaton(90))
 
 programme = [
     barber_pole,
     curtains,
-    runner,
+    quick_runner,
     left(still(shrinking), speed=15),
-    left(still(digits), speed=5),
-    fast(2, find_the_period),           # every light comes on at 30 seconds
-    crossing,
-    quick_prism,                        # white in the middle at 10 seconds
+    left(quick_digits, speed=5),
+    fast(2, quick_period),      # every light comes on at 30 seconds
+    quick_crossing,
+    quick_prism,                # white in the middle at 10 seconds
     still(twos_threes_fives),
-    sierpinski,
+    quick_sierpinski,
     traffic,
 ]
 

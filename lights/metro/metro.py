@@ -13,6 +13,7 @@ import neopixel
 from lights import colours
 
 BILLION = 1000000000
+DARK = (0, 0, 0)
 
 
 def show(pattern, leds=300, seconds=None, pin=board.D12, brightness=0.2, limit=450, loop=None):
@@ -37,9 +38,11 @@ def show(pattern, leds=300, seconds=None, pin=board.D12, brightness=0.2, limit=4
     try:
         while seconds is None or elapsed < seconds * BILLION:
             now = elapsed % (loop * BILLION) if loop else elapsed
-            row = colours(pattern, leds, now / BILLION)
+            row = pattern(leds, now / BILLION)
             if row != last:
-                pixels[:] = row
+                if last is None:
+                    colours(pattern, leds, 0)       # a clear message if the pattern makes numbers
+                pixels[:] = [DARK if colour is None else colour for colour in row]
                 pixels.brightness = min(brightness, _safe_brightness(row, limit))
                 pixels.show()
                 last = row
@@ -55,7 +58,7 @@ def show(pattern, leds=300, seconds=None, pin=board.D12, brightness=0.2, limit=4
 def _safe_brightness(row, limit):
     # A WS2812B takes up to about 20 mA for each of its red, green and blue lights,
     # and about 1 mA for its electronics even when it is dark.
-    light = sum([sum(colour) for colour in row]) * 20 / 255
+    light = sum([sum(colour) for colour in row if colour is not None]) * 20 / 255
     if light == 0:
         return 1
     return (limit - len(row)) / light
