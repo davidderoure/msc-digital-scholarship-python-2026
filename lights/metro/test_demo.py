@@ -6,7 +6,7 @@ sys.path[:0] = [here, os.path.dirname(here)]
 
 from demo import SECONDS_EACH, demo, demo_length
 
-LONGEST_PAUSE = 2      # seconds
+LONGEST_PAUSE = 5      # seconds: the sieve stops for a moment at the end, so that people can see the primes
 
 worst = 0
 for number in range(demo_length // SECONDS_EACH):

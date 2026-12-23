@@ -1,6 +1,6 @@
 """Check the lights language against answers worked out by hand.  Usage: python lights/test_lights.py"""
 from lights import *
-from examples import mirror, shrink, digits, find_the_period, crossing, prism, party
+from examples import mirror, shrink, digits, find_the_period, crossing, prism, party, sieve, SOFT_WHITE
 
 R, W, B = (255, 0, 0), (255, 255, 255), (0, 0, 255)
 count = sequence(lambda i: i)          # 0, 1, 2, 3...: easy to follow by eye
@@ -71,8 +71,14 @@ assert len({cells(cars, 300, t).count("1") for t in range(100)}) == 1
 assert cells(automaton(170, scatter(50), speed=1), 50, 7) == cells(left(scatter(50)), 50, 7)     # rule 170 is just left
 assert cells(automaton(240, scatter(50), speed=1), 50, 7) == cells(right(scatter(50)), 50, 7)    # and 240 is right
 
+# the sieve leaves exactly the primes, found here in a different way
+primes = [k for k in range(2, 301) if all(k % d != 0 for d in range(2, k))]
+assert len(primes) == 62
+assert [i + 1 for i, item in enumerate(sieve(300, 39)) if item is not None] == primes
+assert [i + 1 for i, item in enumerate(sieve(300, 4.4)[:9]) if item == SOFT_WHITE] == [2, 3, 5, 7, 9]    # after the 2s
+
 # every word gives back exactly n items, even on tiny strips
-for pattern in (dot(red), shrink(rainbow, 5), repeat(7, p), digits, find_the_period, crossing, prism, party, still(q), one, cars, scatter()):
+for pattern in (dot(red), shrink(rainbow, 5), repeat(7, p), sieve, digits, find_the_period, crossing, prism, party, still(q), one, cars, scatter()):
     for n in (0, 1, 2, 5, 299, 300):
         assert len(pattern(n, 2.5)) == n
 

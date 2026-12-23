@@ -42,6 +42,26 @@ prism = mix(right(through(red, rainbow), speed=15),
 # Every 2nd light has red, every 3rd green, every 5th blue. White means all three: when does that happen?
 twos_threes_fives = mix(repeat(150, dot(red)), repeat(100, dot(green)), repeat(60, dot(blue)))
 
+# The Sieve of Eratosthenes. The first light is the number 1, the next is 2, and so on. For each prime
+# in turn, we go along the strip and colour in its multiples. Whatever is still white at the end is prime.
+# Going as far as 17 is enough for strips of up to 360 lights, because the next prime is 19, and 19 x 19 = 361.
+SIEVE = [(2, (0, 0, 255)), (3, (255, 0, 0)), (5, (0, 255, 0)), (7, (255, 200, 0)),
+         (11, (255, 0, 255)), (13, (0, 255, 255)), (17, (255, 80, 0))]
+SOFT_WHITE = (150, 150, 150)
+
+def sieve(n, t, seconds_each=4.5):
+    row = ([None] + [SOFT_WHITE] * (n - 1))[:n]             # 1 is not a prime
+    passes = t / seconds_each
+    for prime, colour in SIEVE:
+        reached = min(n, int(passes * n * 1.2))             # how far along the strip this pass has got
+        for number in range(2 * prime, reached + 1, prime):
+            row[number - 1] = colour
+        passes -= 1
+    for i in range(min(n, int(passes * n * 1.2))):          # the last pass: turn off all but the primes
+        if row[i] != SOFT_WHITE:
+            row[i] = None
+    return row
+
 # Cellular automata. Try picture(sierpinski, seconds=30, steps=150).
 sierpinski = through(rainbow, automaton(90))
 chaos = through(red, automaton(30))
