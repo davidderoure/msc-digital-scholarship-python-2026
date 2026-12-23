@@ -14,21 +14,20 @@ md(r"""
 # A language for lights
 *MSc Digital Scholarship 2026*
 
-In this notebook we make patterns for a strip of 300 coloured lights (LEDs). You'll see them on the screen here, and the same programs can run on a real strip in the classroom.
+In this notebook and the next we make patterns for a strip of 300 coloured lights (LEDs). You'll see them on the screen here, and the same programs can run on a real strip in the classroom.
 
 The lights are fun, but they are not the main point. The main point is one of the big ideas of computing: **when a problem is awkward to describe, invent a language in which it is easy to describe.**
-We'll use a small language made for lights, and at the end you'll see how such a language works, and add a word to one yourself.
+This week we *use* a small language made for lights. Next time we look inside, and make a language of our own.
 
 **What you'll do:**
 1. Light up a list, using a list comprehension.
 2. Meet something new: **functions that make functions**.
 3. Combine patterns, and make them move.
 4. Use the lights to find a hidden rhythm in the Fibonacci numbers, and to find the primes.
-5. Mix red, green and blue light.
-6. Compare two ways of programming: **imperative** and **declarative**.
-7. Build a tiny language of your own.
+5. Compare two ways of programming: **imperative** and **declarative**.
+6. Design a light show to run on the real strip.
 
-As before: **Shift + Enter** runs a cell, run from the top, and **predict before you run**. You are not expected to follow every line of the code in the later sections. Look for the idea.
+As before: **Shift + Enter** runs a cell, run from the top, and **predict before you run**. You are not expected to follow every line of the code. Look for the idea.
 
 > **A note on flashing.** Some patterns move or change quickly. If flashing lights affect you, press **Pause** under the strip and move the slider by hand, and keep `speed` low.
 """)
@@ -487,87 +486,7 @@ md(r"""
 """)
 
 md(r"""
-## 7. Mixing light
-
-So far, one pattern on top of another **hides** it. But light doesn't behave like that: shine a red lamp and a green lamp on the same wall, and the light **adds up**. The word for that is `mix`.
-
-> **Predict first:** what is red light plus green light? It isn't the brown you get from paint.
-""")
-
-code(r"""
-print(mix(red, green)(1, 0))
-show(beside(over(red, green), mix(red, green)))
-""")
-
-md(r"""
-Now half a strip each of red, green and blue. The green stays still, and the other two slide across it in opposite directions.
-
-> **Predict first:** each light is either on or off, so there are 2 × 2 × 2 = 8 possible combinations. Which colours do you expect to see?
-""")
-
-code(r"""
-crossing = mix(right(beside(red, clear), speed=30),
-               beside(green, clear),
-               left(beside(blue, clear), speed=30))
-show(crossing)
-""")
-
-code(r"""
-picture(crossing, seconds=10)
-""")
-
-md(r"""
-> Find all eight in the picture. Which two are easy to forget to count?
-
-### Taking light apart
-
-`through(red, p)` looks at a pattern through red glass: only the red light gets through.
-""")
-
-code(r"""
-show(rainbow)
-show(through(red, rainbow))
-show(through(green, rainbow))
-show(through(blue, rainbow))
-""")
-
-md(r"""
-So a rainbow is three patches of light, red, green and blue, with their edges overlapping. Where red overlaps green, we see yellow. Mix the three again and we get the rainbow back.
-
-But what if each patch **moves at its own speed** first? This program says exactly that, and nothing else:
-""")
-
-code(r"""
-prism = mix(right(through(red, rainbow), speed=15),
-            right(through(green, rainbow), speed=5),
-            left(through(blue, rainbow), speed=5))
-""")
-
-md(r"""
-> **Predict first:** the red patch starts at light 0, green at 100 and blue at 200. Where is each of them after 10 seconds? What will you see there?
-""")
-
-code(r"""
-show(prism, seconds=30)
-""")
-
-code(r"""
-picture(prism, seconds=60)
-""")
-
-md(r"""
-At 10 seconds all three arrive at light 150, and red + green + blue makes **white**. Nothing in the program mentions white.
-In the 1660s Isaac Newton used a prism to split white light into a spectrum, and then brought the colours together again to make white. This is the second half of his experiment.
-
-> **Critical check.**
-> - What is special about 20 seconds? And about 60? (Compare them with the start.)
-> - Look at the first line of the picture. There seem to be bright **bands** at yellow, cyan and magenta, but the numbers change perfectly smoothly. So where do the bands come from?
->   Rainbow colours are popular in charts and maps. Why might they mislead a reader?
-> - `over` hides what is underneath, and `mix` adds to it. When two marks overlap in a chart, which should happen? What did our scatter plots do?
-""")
-
-md(r"""
-## 8. Two ways to say it: imperative and declarative
+## 7. Two ways to say it: imperative and declarative
 
 Here are two programs for the same moving stripes. The first gives **instructions, step by step**: start with this list, then keep changing it.
 """)
@@ -589,267 +508,26 @@ left(repeat(2, beside(red, white)))
 - The first style is called **imperative**: a list of commands ("do this, then do that"). To know what the strip looks like at step 100, you follow all the steps.
 - The second is **declarative**: it says what we want, and leaves the *how* to someone else. To know what it looks like at 100 seconds, just ask: `pattern(8, 100)`.
 
+You have just seen the same idea in both styles. The full sieve worked in **waves**: go along the strip colouring in the multiples of 2, then go along again for 3. That's imperative.
+The small one you built was in **layers**: the multiples of 5, over the multiples of 3, over the multiples of 2, over white. Nothing in it says what to do first.
+
 > **Discussion.**
 > - You want the left half to move left while the right half moves right, twice as fast. How would you do that in each style?
 > - A recipe, a musical score, a map, a knitting pattern, a stage direction: which are imperative, and which declarative? Are any of them both?
 > - You have already met declarative languages. A **regular expression** describes the text you want, not how to search for it. **HTML** describes a page, and a database query describes the records you want. What does each leave out?
-> - What is hard to say in our lights language? (Think of a flickering candle, a light that reacts to a sound, or lights that react to **each other**: the optional section below tries that one.)
+> - What is hard to say in our lights language? (Think of a flickering candle, a light that reacts to a sound, or lights that react to **each other**. We'll try that last one next time.)
 """)
 
 md(r"""
-### Optional: lights with a memory
+## 8. Your own light show
 
-Here is something that is awkward to say in our language. Suppose each light decides whether to be on by looking at its two **neighbours, a moment ago**.
-Now the present depends on the past, and to know the 100th moment you need the 99th. That sounds like a job for the imperative style: start with a list, and keep changing it.
+Design something for the real strip: 300 lights in a dark room. We'll run your programs in class. Here are the words you have met:
 
-This is called a **cellular automaton**. Here is a famous one. The rule: *a light is on if exactly one of its neighbours was on.* We use 1 for on and 0 for off.
-""")
-
-code(r"""
-def next_row(row):
-    n = len(row)
-    return [1 if row[i - 1] != row[(i + 1) % n] else 0 for i in range(n)]
-
-row = [0] * 15 + [1] + [0] * 15                      # one light on, in the middle
-for step in range(16):
-    print("".join("#" if cell == 1 else "." for cell in row))
-    row = next_row(row)
-""")
-
-md(r"""
-> **Look closely.**
-> - Check the first three lines by hand, using the rule.
-> - When `i` is 0, `row[i - 1]` is `row[-1]`: the **last** light. In our concordance, a negative number in the square brackets was a bug. Is it one here?
-
-In the language, this is `automaton(90)` (we'll come to the number in a moment). It gives white lights, so we look at it through coloured glass:
-""")
-
-code(r"""
-sierpinski = through(rainbow, automaton(90))
-show(sierpinski, seconds=30)
-picture(sierpinski, seconds=30, steps=150)
-""")
-
-md(r"""
-On the strip you only ever see the present, and it's hard to make sense of. The picture shows the whole history at once: **Sierpinski's triangle**, a shape made of smaller copies of itself. Nobody told the lights to draw it.
-
-> So is `automaton(90)` declarative? We only say *which rule*, and we can ask for any moment we like. But inside, it has to start at the beginning and work forwards, one step at a time.
-> It's imperative on the inside and declarative on the outside. Many useful tools are like that.
-
-### 256 worlds
-
-A light and its two neighbours can be on or off in 8 ways, and a rule must say what happens next for each one. Here is the rule we have been using:
-
-| Left, itself, right | 111 | 110 | 101 | 100 | 011 | 010 | 001 | 000 |
-|---|---|---|---|---|---|---|---|---|
-| Next | 0 | 1 | 0 | 1 | 1 | 0 | 1 | 0 |
-
-Read the bottom line as a number in binary, 01011010, and you get 90. So every rule has a number from 0 to 255, a scheme introduced by Stephen Wolfram in the 1980s.
-
-> **Try it:** explore. Some to look for: **30** (so irregular that it has been used to make random numbers), **110** (it has been proved that this rule can carry out *any* computation) and **184** (try it with scattered lights: each one is a car, which moves on if there is a space).
-""")
-
-code(r"""
-RULE = 30  # @param {type:"slider", min:0, max:255, step:1}
-START = "one light"  # @param ["one light", "scattered lights"]
-HOW_MANY = 55  # @param {type:"slider", min:5, max:95, step:5}
-
-if START == "one light":
-    first = beside(clear, dot(white))
-else:
-    first = scatter(HOW_MANY)          # this percentage of the lights are on
-picture(automaton(RULE, first), seconds=30, steps=150)
-""")
-
-md(r"""
-> **Discussion.** With rule 184, compare 40% and 55%. Which way do the cars move, and which way do the traffic jams move? Is this a good model of traffic? What does it leave out?
-
-### A bug to find
-
-The function below uses the rule number. It turns it into binary, then looks up the right digit. It runs without an error, and the patterns it makes look perfectly convincing. But it is **wrong**, and a mistake just like it was in an earlier version of this light show.
-""")
-
-code(r"""
-def next_row_by_number(row, rule):
-    digits = f"{rule:08b}"                           # 90 becomes "01011010"
-    n = len(row)
-    return [int(digits[4 * row[i - 1] + 2 * row[i] + row[(i + 1) % n]]) for i in range(n)]
-
-print(next_row_by_number([0, 0, 0, 1, 0, 0, 0], 90))
-""")
-
-md(r"""
-> **Critical check.** For rule 90 it gives the right answer. So test it on another case where you *know* the answer without a computer.
-> With the traffic rule, 184, what should an **empty road** look like a moment later? Try `next_row_by_number([0] * 7, 184)`.
->
-> <details><summary><b>Show the answer</b> (try first!)</summary>
->
-> Cars appear out of nowhere! When all three lights are off, the code looks up digit number 0, which is the **first** digit. But in the table, 000 is the **last** column.
-> The digits are being read back to front. The fix is to count from the other end: `digits[7 - (4 * row[i - 1] + ...)]`.
->
-> Why did rule 90 work? Because 01011010 is the same backwards. One test that passes is not proof: choose cases that *could* fail.
-> </details>
-""")
-
-md(r"""
-## 9. Making a language
-
-We've been calling `beside`, `left` and `mix` a language. A small language made for one kind of job is called a **domain-specific language**, or **DSL**. Ours lives *inside* Python: every program in it is also a Python program, brackets and commas included.
-
-Now let's go one step further, and make a language that is **not** Python. Here's a program in it:
-""")
-
-code(r"""
-program = "beside red left 30 rainbow"
-""")
-
-md(r"""
-To Python this is just a string. It means nothing until we say what it means. We need two things:
-1. something to **read** it, and work out what goes with what;
-2. something to **carry it out**.
-
-### Reading
-
-We can split it into words. But `beside` needs to know which words belong to it. So we say how many things each word is followed by, and that's all the grammar our language has:
-""")
-
-code(r"""
-FOLLOWED_BY = {"beside": 2, "over": 2, "mix": 2, "flip": 1, "left": 2, "repeat": 2}
-
-def read(words):
-    word = words.pop(0)                  # take the next word off the front of the list
-    if word.isdigit():
-        return int(word)
-    if word in FOLLOWED_BY:
-        return [word] + [read(words) for i in range(FOLLOWED_BY[word])]
-    return word
-
-read(program.split())
-""")
-
-md(r"""
-The result is a list with a list inside it. Read it as: *`beside`, with two things: `red`, and (`left`, by 30, `rainbow`)*. The flat line of words has become a structure, like a sentence that has been parsed.
-
-> **Look closely:** `read` calls itself. To read a `beside`, it must first read the two things that follow, and each of those might be a `beside` too.
-
-### Carrying it out
-
-The second function goes through that structure and says what **each word means**:
-""")
-
-code(r"""
-COLOURS = {"red": red, "orange": orange, "yellow": yellow, "green": green, "blue": blue,
-           "purple": purple, "white": white, "black": black, "clear": clear, "rainbow": rainbow}
-
-def evaluate(program, n, t):
-    if isinstance(program, str):                      # a single word, such as "red"
-        return COLOURS[program](n, t)
-
-    word = program[0]
-    if word == "beside":
-        half = n // 2
-        return evaluate(program[1], half, t) + evaluate(program[2], n - half, t)
-    if word == "flip":
-        return list(reversed(evaluate(program[1], n, t)))
-    if word == "left":
-        lights = evaluate(program[2], n, t)
-        k = int(program[1] * t) % n
-        return lights[k:] + lights[:k]
-
-    raise ValueError("I don't know the word " + word)
-
-evaluate(["beside", "red", ["flip", "blue"]], 4, 0)
-""")
-
-md(r"""
-**That is a working programming language.** This last function puts the two parts together, so that we can show a program written in it:
-""")
-
-code(r"""
-def run(text):
-    program = read(text.split())
-    def pattern(n, t):
-        return evaluate(program, n, t)
-    return pattern
-
-show(run("beside red left 30 rainbow"))
-""")
-
-code(r"""
-MY_PROGRAM = "beside left 30 rainbow flip left 30 rainbow"  # @param {type:"string"}
-
-show(run(MY_PROGRAM))
-""")
-
-md(r"""
-> **Try it:** write a few programs of your own. Then make some mistakes on purpose: leave a word out, or misspell one. Are the error messages helpful? Whose job is it to make them helpful?
-
-### Your turn: teach it a new word
-
-Our language can move left but not right. We *could* write new code for it, like the code for `left`. But there's a neater way: **say it in words the language already has**. If you flip a pattern, move it left, and flip it back, which way has it moved?
-
-**Predict first**, then run it.
-""")
-
-code(r"""
-show(run("flip left 30 flip beside red blue"))
-""")
-
-md(r"""
-To make `right` a word in its own right:
-1. add `"right": 2` to `FOLLOWED_BY`, and run that cell;
-2. add this to `evaluate`, just before the `raise` line, and run that cell;
-3. try `show(run("right 30 beside red blue"))`.
-
-```python
-    if word == "right":
-        return evaluate(["flip", ["left", program[1], ["flip", program[2]]]], n, t)
-```
-
-Notice what this does: it takes a program, **writes a new program**, and runs that instead. Programs are just data, and other programs can read them, change them and write them.
-
-> **Try it:** `FOLLOWED_BY` already lists `over`, `mix` and `repeat`, but `evaluate` doesn't know what they mean yet. Teach it `repeat` or `over`.
->
-> <details><summary><b>Show some answers</b> (try first!)</summary>
->
-> ```python
->     if word == "over":
->         top = evaluate(program[1], n, t)
->         underneath = evaluate(program[2], n, t)
->         return [b if a is None else a for a, b in zip(top, underneath)]
->     if word == "repeat":
->         if program[1] == 1:
->             return evaluate(program[2], n, t)
->         size = n // program[1]
->         rest = ["repeat", program[1] - 1, program[2]]
->         return evaluate(program[2], size, t) + evaluate(rest, n - size, t)
-> ```
-> </details>
-""")
-
-md(r"""
-### The big idea
-
-What we have just done, making a new language in order to describe a problem well, is called **metalinguistic abstraction**.
-The name comes from *Structure and Interpretation of Computer Programs* by Harold Abelson and Gerald Jay Sussman (with Julie Sussman), a textbook that taught generations of computer scientists. The authors suggest that the program which gives a language its meaning, our `evaluate`, is **just another program**.
-
-Python works the same way. When you press Shift + Enter, a program reads your text, turns it into a structure, and carries it out.
-
-Our lights language borrows its design from Peter Henderson's **"Functional Geometry"** (1982), a language for describing pictures, which he used to rebuild M. C. Escher's woodcut *Square Limit* from a few small tiles.
-The same book uses a version of it to show how much can be said by combining a few simple things in a few simple ways.
-
-> **Discussion.**
-> - Is musical notation a domain-specific language? Is ABC? A library classification? Who, or what, carries them out?
-> - Every language makes some things easy to say and others hard. What does the lights language make you think of that you would not have thought of otherwise?
-> - When you ask an AI for code in plain English, is English the programming language? What does our `read` do that is hard to do for English?
-""")
-
-md(r"""
-## 10. Your own light show
-
-Design something for the real strip: 300 lights in a dark room. Use the words from Sections 3 to 8:
-
-`solid` `dot` `sequence` `fibonacci` `paint` · `beside` `repeat` `flip` `over` `agree` · `mix` `through` · `left` `right` `fast` `slow` `cycle` · `scatter` `automaton`
+| | |
+|---|---|
+| **Make** | `solid(colour)`, `dot(p)`, `sequence(f)`, `fibonacci(m)`, `paint(palette, numbers)`, `rainbow`, `sieve` and the plain colours |
+| **Combine** | `beside(p, q)`, `repeat(times, p)`, `flip(p)`, `over(p, q)`, `agree(p, q)`, `mirror(p)` |
+| **Move** | `left(p, speed)`, `right(p, speed)`, `fast(times, p)`, `slow(times, p)`, `cycle(seconds, p, q, ...)` |
 """)
 
 code(r"""
@@ -864,10 +542,10 @@ md(r"""
 > - Did it do what you described? Whose fault was any difference: the AI's, or your description's?
 > - Record which AI you used, the date and your prompt.
 
-**On the real strip.** The strip is controlled by a small computer that runs a version of Python called CircuitPython. It uses the very same `lights.py`, so your program will run there unchanged: bring the line that begins `my_show =`.
+**On the real strip.** The strip is controlled by a small computer that runs a version of Python called CircuitPython. It uses the very same `lights.py`, so your program will run there unchanged: bring the line that begins `my_show =`, and any functions of your own that it uses.
 The same description can be carried out by two quite different things, a web page and a string of lights. That is one of the rewards of saying *what* you want instead of *how* to do it.
 
-> **Critical check.** How does the real strip differ from the simulation? Think about brightness, white light seen from close up and from across the room, and smooth movement. The simulator is a **model**: what did it leave out?
+> **Critical check.** How does the real strip differ from the simulation? Think about brightness, colours seen from close up and from across the room, and smooth movement. The simulator is a **model**: what did it leave out?
 """)
 
 md(r"""
@@ -889,8 +567,8 @@ Be ready to share, in a sentence or two each:
 | Combining patterns gives a pattern, which can be combined again | `beside(red, flip(rainbow))` |
 | **Imperative**: how to do it, step by step | `strip = strip[1:] + strip[:1]` |
 | **Declarative**: what you want | `left(stripes)` |
-| **Domain-specific language**: a small language for one kind of job | our lights, regular expressions, ABC |
-| **Metalinguistic abstraction**: solving a problem by making a language for it | `run("beside red left 30 rainbow")` |
+
+**Next:** we mix red, green and blue light, meet lights that react to their neighbours, and then make a new language from scratch.
 """)
 
 nb = nbf.v4.new_notebook()
