@@ -3,7 +3,7 @@
 DEMO.md has something to say about each one.
 """
 from lights import *
-from examples import barber_pole, curtains, shrinking, digits, twos_threes_fives, traffic
+from examples import barber_pole, curtains, shrinking, digits, traffic
 
 SECONDS_EACH = 40
 
@@ -22,6 +22,12 @@ quick_crossing = mix(right(still(beside(red, clear)), speed=30),
                      left(still(beside(blue, clear)), speed=30))
 quick_sierpinski = through(quick_rainbow, automaton(90))
 
+# twos_threes_fives in examples.py, one colour at a time, drifting so that it is never still.
+twos = repeat(150, dot(red))
+threes = repeat(100, dot(green))
+fives = repeat(60, dot(blue))
+build_up = left(cycle(14, still(twos), still(mix(twos, threes)), still(mix(twos, threes, fives))), speed=3)
+
 programme = [
     barber_pole,
     curtains,
@@ -31,7 +37,7 @@ programme = [
     fast(2, quick_period),      # every light comes on at 30 seconds
     quick_crossing,
     quick_prism,                # white in the middle at 10 seconds
-    still(twos_threes_fives),
+    build_up,
     quick_sierpinski,
     traffic,
 ]
