@@ -1,6 +1,6 @@
 """Check the lights language against answers worked out by hand.  Usage: python lights/test_lights.py"""
 from lights import *
-from examples import mirror, shrink, digits, find_the_period, party
+from examples import mirror, shrink, digits, find_the_period, crossing, prism, party
 
 R, W, B = (255, 0, 0), (255, 255, 255), (0, 0, 255)
 count = sequence(lambda i: i)          # 0, 1, 2, 3...: easy to follow by eye
@@ -37,8 +37,29 @@ assert same(fast(5, left(count)), left(count, speed=5))
 assert same(flip(beside(p, q)), beside(flip(q), flip(p)), sizes=(0, 2, 10, 300))   # even lengths only: why?
 assert same(mirror(p), flip(mirror(p)), sizes=(0, 2, 10, 300))
 
+# light: adding and filtering
+assert same(mix(red, green), solid((255, 255, 0)))
+assert same(mix(red, green, blue), white)
+assert same(mix(q, clear), q)
+assert same(mix(red, q), mix(q, red))
+assert same(mix(red, mix(green, q)), mix(mix(red, green), q))
+assert same(through(white, q), q)
+assert same(through(red, blue), black)
+assert same(mix(through(red, q), through(green, q), through(blue, q)), q)      # take light apart, put it back
+
+# the prism on 300 LEDs: rainbow, white in the middle, rainbow back to front, rainbow half way round
+def close(row1, row2):
+    return all(abs(x - y) <= 5 for a, b in zip(row1, row2) for x, y in zip(a, b))
+
+start = rainbow(300, 0)
+assert prism(300, 0) == start == prism(300, 60)
+assert prism(300, 10)[150] == (255, 255, 255) and prism(300, 10)[0] == (0, 0, 0)
+assert all(max(c) - min(c) <= 5 for c in prism(300, 10))          # no colour anywhere, only white and grey
+assert close(prism(300, 20), [start[-i % 300] for i in range(300)])
+assert close(prism(300, 30), start[150:] + start[:150])
+
 # every word gives back exactly n items, even on tiny strips
-for pattern in (dot(red), shrink(rainbow, 5), repeat(7, p), digits, find_the_period, party, still(q)):
+for pattern in (dot(red), shrink(rainbow, 5), repeat(7, p), digits, find_the_period, crossing, prism, party, still(q)):
     for n in (0, 1, 2, 5, 299, 300):
         assert len(pattern(n, 2.5)) == n
 

@@ -116,6 +116,25 @@ def agree(p, q):
         return [a if a == b else None for a, b in zip(p(n, t), q(n, t))]
     return pattern
 
+def mix(*patterns):
+    """Add the light of several patterns together, so red and green make yellow."""
+    def pattern(n, t):
+        return [_add(lights) for lights in zip(*[p(n, t) for p in patterns])]
+    return pattern
+
+def _add(lights):
+    lit = [colour for colour in lights if colour is not None]
+    if not lit:
+        return None
+    return tuple([min(255, sum(parts)) for parts in zip(*lit)])
+
+def through(glass, p):
+    """p seen through coloured glass: only light that is in both gets through."""
+    def pattern(n, t):
+        return [None if a is None or b is None else tuple([min(x, y) for x, y in zip(a, b)])
+                for a, b in zip(glass(n, t), p(n, t))]
+    return pattern
+
 # ------------------------------------------------------------- movement and time
 
 def _distance(speed, t, n):

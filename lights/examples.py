@@ -28,4 +28,15 @@ moving_digits = left(digits, speed=10)
 # A copy of the digits slides past the original. When do they all agree?
 find_the_period = agree(digits, left(digits))
 
+# Red, green and blue light, crossing. Where they overlap, the light adds up.
+crossing = mix(right(beside(red, clear), speed=30),
+               beside(green, clear),
+               left(beside(blue, clear), speed=30))
+
+# A rainbow taken apart into its red, green and blue light, each moving at its own speed.
+# When do the three meet? When is there a rainbow again?
+prism = mix(right(through(red, rainbow), speed=15),
+            right(through(green, rainbow), speed=5),
+            left(through(blue, rainbow), speed=5))
+
 party = cycle(5, barber_pole, curtains, runner, moving_digits)
