@@ -38,8 +38,17 @@ def hue(h):
     part = (h % 1) * 6
     up = int(255 * (part % 1))
     down = 255 - up
-    return [(255, up, 0), (down, 255, 0), (0, 255, up),
-            (0, down, 255), (up, 0, 255), (255, 0, down)][int(part)]
+    if part < 1:
+        return (255, up, 0)
+    if part < 2:
+        return (down, 255, 0)
+    if part < 3:
+        return (0, 255, up)
+    if part < 4:
+        return (0, down, 255)
+    if part < 5:
+        return (up, 0, 255)
+    return (255, 0, down)
 
 def rainbow(n, t):
     """The whole rainbow, stretched to fit."""
@@ -123,17 +132,24 @@ def mix(*patterns):
     return pattern
 
 def _add(lights):
-    lit = [colour for colour in lights if colour is not None]
-    if not lit:
-        return None
-    return tuple([min(255, sum(parts)) for parts in zip(*lit)])
+    total = None
+    for colour in lights:
+        if total is None:
+            total = colour
+        elif colour is not None:
+            total = (min(255, total[0] + colour[0]), min(255, total[1] + colour[1]), min(255, total[2] + colour[2]))
+    return total
 
 def through(glass, p):
     """p seen through coloured glass: only light that is in both gets through."""
     def pattern(n, t):
-        return [None if a is None or b is None else tuple([min(x, y) for x, y in zip(a, b)])
-                for a, b in zip(glass(n, t), p(n, t))]
+        return [_filter(a, b) for a, b in zip(glass(n, t), p(n, t))]
     return pattern
+
+def _filter(a, b):
+    if a is None or b is None:
+        return None
+    return (min(a[0], b[0]), min(a[1], b[1]), min(a[2], b[2]))
 
 # ------------------------------------------------------------- movement and time
 

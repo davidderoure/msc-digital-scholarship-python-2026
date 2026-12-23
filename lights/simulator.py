@@ -31,12 +31,20 @@ def show(pattern, leds=300, seconds=10, rows=1, save=None):
 def picture(pattern, leds=300, seconds=60, steps=300):
     """Draw every moment of a pattern in one picture. Each line is the strip at one instant."""
     import matplotlib.pyplot as plt
-    lines = [colours(pattern, leds, seconds * i / steps) for i in range(steps)]
+    lines = [_checked(pattern, leds, seconds * i / steps) for i in range(steps)]
     plt.figure(figsize=(9, 5))
     plt.imshow(lines, aspect="auto", interpolation="nearest", extent=(0, leds, seconds, 0))
     plt.xlabel("position on the strip (LEDs)")
     plt.ylabel("time (seconds)")
     plt.show()
+
+
+def _checked(pattern, leds, t):
+    row = colours(pattern, leds, t)
+    for i, colour in enumerate(row):
+        if not all(0 <= part <= 255 for part in colour):
+            raise ValueError(f"Light {i} has the colour {colour}, but each number must be from 0 to 255.")
+    return row
 
 
 def _in_notebook():
@@ -55,7 +63,7 @@ def _page(pattern, leds, seconds, rows, fps=30):
     # Work out every frame in advance. A frame the same as the one before is not stored again.
     frames, order, last = [], [], None
     for i in range(max(1, int(seconds * fps))):
-        frame = bytes(part for colour in colours(pattern, leds, i / fps) for part in colour)
+        frame = bytes(part for colour in _checked(pattern, leds, i / fps) for part in colour)
         if frame != last:
             frames.append(frame)
             last = frame
