@@ -103,13 +103,16 @@ def automaton(rule, start=None, speed=5):
         if cells is None or generation > wanted:
             generation = 0
             cells = [0 if item in (None, 0, (0, 0, 0)) else 1 for item in first(n, 0)]
-        while generation < wanted:
-            lefts = cells[-1:] + cells[:-1]
-            rights = cells[1:] + cells[:1]
-            cells = [(rule >> (4 * a + 2 * b + c)) & 1 for a, b, c in zip(lefts, cells, rights)]
+        while generation < wanted and n > 0:
+            following = []
+            a, b = cells[-1], cells[0]
+            for c in cells[1:] + cells[:1]:              # a, b, c: the left neighbour, itself, the right
+                following.append((rule >> (4 * a + 2 * b + c)) & 1)
+                a, b = b, c
+            cells = following
             generation += 1
         remembered[n] = (generation, cells)
-        return [(255, 255, 255) if cell else None for cell in cells]
+        return [_WHITE if cell else None for cell in cells]
     return pattern
 
 def paint(palette, numbers, size=None):
@@ -171,17 +174,32 @@ def mix(*patterns):
         return row
     return pattern
 
+# The shortcuts in _add and _filter are for speed. On a small board, making a new colour takes
+# far longer than checking whether one we already have will do.
+_BLACK = (0, 0, 0)
+_WHITE = (255, 255, 255)
+
+_last = [None, None, None]               # the last two colours added, and their sum: often wanted again
+
 def _add(a, b):
     if a is None:
         return b
-    if b is None:
+    if b is None or b == _BLACK or a == _WHITE:
         return a
+    if a == _BLACK or b == _WHITE:
+        return b
+    if a == _last[0] and b == _last[1]:
+        return _last[2]
     r1, g1, b1 = a
     r2, g2, b2 = b
     r1 += r2
     g1 += g2
     b1 += b2
-    return (r1 if r1 < 255 else 255, g1 if g1 < 255 else 255, b1 if b1 < 255 else 255)
+    total = (r1 if r1 < 255 else 255, g1 if g1 < 255 else 255, b1 if b1 < 255 else 255)
+    _last[0] = a
+    _last[1] = b
+    _last[2] = total
+    return total
 
 def through(glass, p):
     """p seen through coloured glass: only light that is in both gets through."""
@@ -192,6 +210,10 @@ def through(glass, p):
 def _filter(a, b):
     if a is None or b is None:
         return None
+    if a == _WHITE or b == _BLACK:
+        return b
+    if b == _WHITE or a == _BLACK:
+        return a
     r1, g1, b1 = a
     r2, g2, b2 = b
     return (r1 if r1 < r2 else r2, g1 if g1 < g2 else g2, b1 if b1 < b2 else b2)
@@ -248,7 +270,8 @@ def still(p):
     remembered = {}
     def pattern(n, t):
         if n not in remembered:
-            remembered[n] = p(n, 0)
+            same = {}                    # keep one copy of each colour, to save memory
+            remembered[n] = [same.setdefault(item, item) for item in p(n, 0)]
         return remembered[n]
     return pattern
 
