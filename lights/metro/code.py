@@ -1,16 +1,26 @@
-# CircuitPython runs this file when the board starts, and again whenever you save it.
-import board
+# CircuitPython runs this file whenever the board gets power, and again whenever you save it.
+import time
+import traceback
 
+import board
+import supervisor
+
+from demo import demo, demo_length
 from examples import *
 from metro import show
 
-show(barber_pole, leds=300, pin=board.D6)
+PIN = board.D6         # the pin that sends the data to the strip
+LEDS = 300
+BRIGHTNESS = 0.2       # from 0 to 1
+LIMIT = 450            # milliamps: read the note in metro.py before you raise this
 
-# To run something else, change the line above. Try: party, crossing, find_the_period
-#
-# prism has a lot of sums to do. This version shows exactly the same lights, but uses still
-# to work out the parts that don't change once, instead of for every frame:
-#
-# fast_prism = mix(right(still(through(red, rainbow)), speed=15),
-#                  right(still(through(green, rainbow)), speed=5),
-#                  left(still(through(blue, rainbow)), speed=5))
+try:
+    show(demo, leds=LEDS, pin=PIN, brightness=BRIGHTNESS, limit=LIMIT, loop=demo_length)
+
+    # To run one pattern instead, put a # in front of the line above, and use this one:
+    # show(barber_pole, leds=LEDS, pin=PIN, brightness=BRIGHTNESS, limit=LIMIT)
+
+except Exception as problem:            # nobody may be watching: say what went wrong, then start again
+    traceback.print_exception(problem)
+    time.sleep(10)
+    supervisor.reload()
