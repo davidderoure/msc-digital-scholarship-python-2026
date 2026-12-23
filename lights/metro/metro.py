@@ -15,7 +15,7 @@ from lights import colours
 BILLION = 1000000000
 
 
-def show(pattern, leds=300, seconds=None, pin=board.D6, brightness=0.2, limit=450, loop=None):
+def show(pattern, leds=300, seconds=None, pin=board.D12, brightness=0.2, limit=450, loop=None):
     """Play a pattern on the strip.
 
     pin         the pin that sends the data

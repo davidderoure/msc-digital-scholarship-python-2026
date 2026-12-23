@@ -1,9 +1,10 @@
-"""A light show that explains itself, for leaving running: eight patterns, 40 seconds each, then round again.
+"""A light show that explains itself, for leaving running: eleven patterns, 40 seconds each, then round again.
 
 DEMO.md has something to say about each one.
 """
 from lights import *
-from examples import barber_pole, curtains, runner, shrinking, digits, find_the_period, crossing
+from examples import barber_pole, curtains, runner, shrinking, digits, find_the_period, crossing, \
+    twos_threes_fives, sierpinski, traffic
 
 SECONDS_EACH = 40
 
@@ -22,6 +23,9 @@ programme = [
     fast(2, find_the_period),           # every light comes on at 30 seconds
     crossing,
     quick_prism,                        # white in the middle at 10 seconds
+    still(twos_threes_fives),
+    sierpinski,
+    traffic,
 ]
 
 demo = cycle(SECONDS_EACH, *programme)

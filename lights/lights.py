@@ -75,6 +75,43 @@ def fibonacci(m):
         return row[:n]
     return pattern
 
+def scatter(percent=50, seed=1):
+    """White lights scattered about, on this percentage of the strip. They look random, but the same
+    seed always gives the same lights: a pattern must give the same answer every time it is asked."""
+    def pattern(n, t):
+        row = []
+        value = seed
+        for i in range(n):
+            value = (value * 75 + 74) % 65537      # the random numbers of the Sinclair ZX81
+            row.append((255, 255, 255) if value % 100 < percent else None)
+        return row
+    return pattern
+
+def automaton(rule, start=None, speed=5):
+    """A one-dimensional cellular automaton. Whether each light is on depends on itself and its two
+    neighbours a moment earlier. rule is Wolfram's number for the rule, from 0 to 255.
+
+    start  a pattern: its lit LEDs are the ones that begin alive. Leave it out for a single light in the middle.
+    speed  generations per second
+    The lights are white. To colour them, look through(red, automaton(90)).
+    """
+    first = start or beside(clear, dot(white))
+    remembered = {}                      # the latest generation for each n, so as not to begin again every time
+    def pattern(n, t):
+        wanted = _whole(speed * t)
+        generation, cells = remembered.get(n, (0, None))
+        if cells is None or generation > wanted:
+            generation = 0
+            cells = [0 if item in (None, 0, (0, 0, 0)) else 1 for item in first(n, 0)]
+        while generation < wanted:
+            lefts = cells[-1:] + cells[:-1]
+            rights = cells[1:] + cells[:1]
+            cells = [(rule >> (4 * a + 2 * b + c)) & 1 for a, b, c in zip(lefts, cells, rights)]
+            generation += 1
+        remembered[n] = (generation, cells)
+        return [(255, 255, 255) if cell else None for cell in cells]
+    return pattern
+
 def paint(palette, numbers, size=None):
     """Turn numbers into colours. The palette is itself a pattern: number 0 gets its first colour, and so on.
 
@@ -153,12 +190,15 @@ def _filter(a, b):
 
 # ------------------------------------------------------------- movement and time
 
+def _whole(x):
+    # x without its fraction. The tiny addition stops rounding errors turning 3 into 2.9999999.
+    return int((x + 0.0001) // 1)
+
 def _distance(speed, t, n):
     # Whole LEDs moved after t seconds, going round and round a strip of n.
-    # The tiny addition stops rounding errors turning 3 into 2.9999999.
     if n == 0:
         return 0
-    return int((speed * t + 0.0001) // 1) % n
+    return _whole(speed * t) % n
 
 def left(p, speed=1):
     """Move p to the left, at speed LEDs per second. What falls off one end comes back at the other."""

@@ -58,8 +58,21 @@ assert all(max(c) - min(c) <= 5 for c in prism(300, 10))          # no colour an
 assert close(prism(300, 20), [start[-i % 300] for i in range(300)])
 assert close(prism(300, 30), start[150:] + start[:150])
 
+# cellular automata, checked by hand: 1 is a lit light
+def cells(pattern, n, t):
+    return "".join("0" if item is None else "1" for item in pattern(n, t))
+
+one = automaton(90, speed=1)             # rule 90: on if exactly one neighbour was on
+assert [cells(one, 9, t) for t in range(5)] == ["000010000", "000101000", "001000100", "010101010", "100000001"]
+assert cells(one, 9, 1) == "000101000"                              # going back in time works too
+assert [cells(automaton(30, speed=1), 9, t) for t in range(4)] == ["000010000", "000111000", "001100100", "011011110"]
+cars = automaton(184, scatter(40), speed=1)                         # rule 184: cars are never lost
+assert len({cells(cars, 300, t).count("1") for t in range(100)}) == 1
+assert cells(automaton(170, scatter(50), speed=1), 50, 7) == cells(left(scatter(50)), 50, 7)     # rule 170 is just left
+assert cells(automaton(240, scatter(50), speed=1), 50, 7) == cells(right(scatter(50)), 50, 7)    # and 240 is right
+
 # every word gives back exactly n items, even on tiny strips
-for pattern in (dot(red), shrink(rainbow, 5), repeat(7, p), digits, find_the_period, crossing, prism, party, still(q)):
+for pattern in (dot(red), shrink(rainbow, 5), repeat(7, p), digits, find_the_period, crossing, prism, party, still(q), one, cars, scatter()):
     for n in (0, 1, 2, 5, 299, 300):
         assert len(pattern(n, 2.5)) == n
 

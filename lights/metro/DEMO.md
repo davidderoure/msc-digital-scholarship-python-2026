@@ -1,6 +1,6 @@
 # The light show: what to say about it
 
-Eight patterns, 40 seconds each, so the whole show takes 5 minutes 20 seconds and then starts again.
+Eleven patterns, 40 seconds each, so the whole show takes 7 minutes 20 seconds and then starts again.
 Each one is a short program in a language made for lights. The programs say **what the strip should look like**, not how to make it happen.
 
 | | What you see | The program | What to say |
@@ -13,6 +13,9 @@ Each one is a short program in a language made for lights. The programs say **wh
 | 6 | Sparse lights, then **the whole strip at once** | `fast(2, agree(digits, left(digits)))` | The digits slide past a copy of themselves, and a light comes on only where the two match. After 30 seconds they all do: the pattern repeats every 60 numbers. |
 | 7 | Blocks of colour crossing | `mix(right(...red...), ...green..., left(...blue...))` | Only red, green and blue light. Every other colour, white included, is light adding up. |
 | 8 | A rainbow that comes apart, and **turns white in the middle** | `mix(right(through(red, rainbow), ...), ...)` | The red, green and blue parts of a rainbow, each moving at its own speed. They meet after 10 seconds and make white; at 20 seconds the rainbow is back to front. |
+| 9 | Dots of colour, not moving | `mix(repeat(150, dot(red)), repeat(100, dot(green)), repeat(60, dot(blue)))` | Every 2nd light has red, every 3rd green, every 5th blue. Yellow is a multiple of 2 and 3. White is a multiple of all three, so it comes every 30. |
+| 10 | One light in the middle that spreads, and keeps almost vanishing | `through(rainbow, automaton(90))` | A cellular automaton: each light comes on if exactly one of its neighbours was on a moment ago. After 64 steps (13 seconds) all but two go out; again after 128 (26 seconds). Drawn on paper, line under line, it makes Sierpinski's triangle. |
+| 11 | Orange lights, with jams drifting to the left | `through(orange, automaton(184, scatter(55)))` | The same idea with a different rule: each light is a car, which moves on if there is a space in front. It is a simple model of traffic. Every car moves right, but the jams travel left. The road is more than half full, so they never clear. |
 
 **If someone asks how it works:** the same programs run in a web browser and on this strip, because each one is only a description. The idea comes from Peter Henderson's "Functional Geometry" (1982), a language for describing pictures.
 

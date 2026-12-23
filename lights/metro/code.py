@@ -9,7 +9,7 @@ from demo import demo, demo_length
 from examples import *
 from metro import show
 
-PIN = board.D6         # the pin that sends the data to the strip
+PIN = board.D12         # the pin that sends the data to the strip
 LEDS = 300
 BRIGHTNESS = 0.2       # from 0 to 1
 LIMIT = 450            # milliamps: read the note in metro.py before you raise this

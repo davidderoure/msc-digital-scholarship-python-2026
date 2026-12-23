@@ -39,4 +39,13 @@ prism = mix(right(through(red, rainbow), speed=15),
             right(through(green, rainbow), speed=5),
             left(through(blue, rainbow), speed=5))
 
+# Every 2nd light has red, every 3rd green, every 5th blue. White means all three: when does that happen?
+twos_threes_fives = mix(repeat(150, dot(red)), repeat(100, dot(green)), repeat(60, dot(blue)))
+
+# Cellular automata. Try picture(sierpinski, seconds=30, steps=150).
+sierpinski = through(rainbow, automaton(90))
+chaos = through(red, automaton(30))
+gliders = through(green, automaton(110, scatter(50)))
+traffic = through(orange, automaton(184, scatter(55)))     # each car moves right if there is a space
+
 party = cycle(5, barber_pole, curtains, runner, moving_digits)
