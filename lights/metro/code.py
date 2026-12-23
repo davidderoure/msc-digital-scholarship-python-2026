@@ -12,7 +12,8 @@ from metro import show
 PIN = board.D12         # the pin that sends the data to the strip
 LEDS = 300
 BRIGHTNESS = 0.2       # from 0 to 1
-LIMIT = 450            # milliamps: read the note in metro.py before you raise this
+LIMIT = 450            # milliamps. This suits a strip powered from the Metro's own 5V pin, on USB
+# LIMIT = 3000         # use this ONLY if the strip has its own 5V supply: see the wiring in DEMO.md
 
 try:
     show(demo, leds=LEDS, pin=PIN, brightness=BRIGHTNESS, limit=LIMIT, loop=demo_length)

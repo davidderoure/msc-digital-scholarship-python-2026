@@ -25,4 +25,22 @@ Each one is a short program in a language made for lights. The programs say **wh
 - If the program fails, it waits 10 seconds and starts again.
 - Try it for a couple of hours beforehand, with the same power supply and wiring, and feel whether anything is getting hot.
 - Unroll the strip completely: a coiled strip can't lose its heat.
-- For a bright show, power the strip from its own 5V supply, not through the Metro. See the note in `metro.py`.
+- For a bright show, power the strip from its own 5V supply, as below, not through the Metro.
+
+## Wiring for a strip with its own supply
+
+For one strip of 300 LEDs and a 5V supply of 4 amps or more. Make every connection with the power off.
+
+| From | To |
+|---|---|
+| Supply + (5V) | Strip 5V |
+| Supply - (ground) | Strip ground **and** Metro GND |
+| Metro D12 | Strip data in, through a level shifter (74AHCT125) and a 300 to 500 ohm resistor near the strip |
+| A USB charger or power bank | Metro USB socket |
+
+- **Take away the old wire from the Metro's 5V pin to the strip.** The two supplies must share ground, but not 5V.
+- **Don't plug a 5V supply into the Metro's round DC socket.** That socket needs a higher voltage (7 to 9V).
+- Put a 1000 microfarad capacitor (6.3V or more) across + and - where the supply meets the strip, the right way round.
+- The Metro's signals are 3.3V and the strip expects 5V. It may work without the level shifter, but if lights flicker or show wrong colours, that is the first thing to suspect.
+- Put a 5 amp fuse in the supply's + wire. A big supply can push enough current through a short circuit to start a fire.
+- In `code.py`, set `LIMIT = 3000` and leave `BRIGHTNESS = 0.2`. By our estimate no pattern in the show then takes more than about 2.8 amps.
