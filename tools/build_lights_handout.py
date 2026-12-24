@@ -68,11 +68,12 @@ def picture(pattern, seconds, per_second):
 
 panels = [f"""<section class="intro">
 <h1>A language for lights</h1>
+<p class="by">David De Roure &middot; MSc Digital Scholarship 2026</p>
 <p>Each piece in this show is a short program, in a small language for describing patterns of light.
 It says <b>what the strip should look like</b>, not how to make it happen. (Speeds are left out here.)</p>
 <h2>How to read the pictures</h2>
 <p>The strip shows one moment at a time. A picture shows the whole performance: the <b>300 lights</b> run across,
-and <b>time</b> runs down. Each line is the strip at one instant.</p>
+and <b>time</b> runs down. Each line is one instant.</p>
 <div class="link"><img src="{segno.make(LINK, error='m').png_data_uri(scale=8, border=0)}" alt="">
 <p><b>Try it yourself.</b> The programs, a simulator and the notebooks that explain them are all free to use.
 The idea comes from Peter Henderson&rsquo;s &ldquo;Functional Geometry&rdquo; (1982).</p></div>
@@ -96,7 +97,7 @@ body { font: 9pt/1.38 "Source Sans 3", "Helvetica Neue", Helvetica, Arial, "Libe
 main { width: 210mm; height: 296.5mm; padding: 11mm 12mm; display: grid; grid-template-columns: 1fr 1fr;
        grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 7mm 9mm; overflow: hidden; }
 main + main { break-before: page; }
-h1 { font-size: 21pt; line-height: 1.1; margin-bottom: 2.6mm; }
+h1 { font-size: 21pt; line-height: 1.1; margin-bottom: 1mm; }
 h2 { font-size: 12.5pt; line-height: 1.2; margin-bottom: 1.6mm; }
 h2 span { color: #777; font-weight: normal; margin-right: 0.6mm; }
 .picture { display: flex; gap: 1.2mm; height: 56mm; margin-bottom: 2mm; }
@@ -104,6 +105,7 @@ h2 span { color: #777; font-weight: normal; margin-right: 0.6mm; }
 .time { display: flex; flex-direction: column; justify-content: space-between; font-size: 7pt; line-height: 1; color: #555; white-space: nowrap; }
 code { display: block; font: 8pt/1.3 Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace; margin-bottom: 1.2mm; white-space: nowrap; letter-spacing: -0.02em; }
 .intro p { font-size: 10pt; margin-bottom: 2.6mm; }
+.intro p.by { color: #555; margin-bottom: 2.4mm; }
 .intro h2 { margin-bottom: 1mm; }
 .link { display: flex; gap: 4.5mm; align-items: center; margin-top: 4mm; }
 .link img { width: 23mm; height: 23mm; image-rendering: pixelated; }
