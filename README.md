@@ -44,6 +44,7 @@ The same programs run in the simulator and on a real strip. In [`lights/`](light
 - [`examples.py`](lights/examples.py): programs to try
 - [`simulator.py`](lights/simulator.py): `show` a pattern moving on screen, or draw its whole history as one `picture`
 - [`test_lights.py`](lights/test_lights.py): checks against answers worked out by hand (run `python lights/test_lights.py`)
+- [`handout.pdf`](lights/handout.pdf): a two-page handout for the light show, with the name, program and space-time picture of every piece
 - [`metro/`](lights/metro/): for a real strip of WS2812B LEDs, driven by an Adafruit Metro M4: a light show that loops by itself, with [notes on explaining it, and on wiring and power](lights/metro/DEMO.md). Read the power notes before connecting a strip.
 
 ## Your data and Colab
